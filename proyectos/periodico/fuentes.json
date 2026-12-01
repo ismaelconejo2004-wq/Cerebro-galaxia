@@ -20,15 +20,6 @@
       ]
     },
     {
-      "id": "rtve",
-      "nombre": "RTVE",
-      "tipo": "publico",
-      "orientacion": "centro",
-      "feeds": [
-        "https://api2.rtve.es/rss/temas_noticias.xml"
-      ]
-    },
-    {
       "id": "elpais",
       "nombre": "El País",
       "tipo": "diario",

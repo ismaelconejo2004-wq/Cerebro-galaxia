@@ -28,8 +28,8 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SALIDA = os.path.join(RAIZ, "web", "datos", "noticias.json")
 
 VENTANA_HORAS = 48          # solo noticias de las últimas 48 h
-UMBRAL_SIMILITUD = 0.32     # parecido mínimo para considerar que dos piezas cuentan lo mismo
-MAX_SEPARACION_H = 36       # dos piezas a más de 36 h de distancia no se agrupan
+UMBRAL_SIMILITUD = 0.36     # parecido mínimo para considerar que dos piezas cuentan lo mismo
+MAX_SEPARACION_H = 30       # dos piezas a más de 30 h de distancia no se agrupan
 MAX_NOTICIAS = 400
 AGENTE = "Mozilla/5.0 (compatible; PeriodicoContrastado/1.0; +https://github.com/)"
 
@@ -130,7 +130,13 @@ def parsear_feed(datos):
             n = nombre(h.tag)
             txt = (h.text or "").strip()
             if n == "title":
-                p["titulo"] = limpiar(txt)
+                # media:title suele ser el pie de foto: solo vale si no hay título normal
+                es_media = "search.yahoo.com/mrss" in h.tag
+                if not es_media or not p["titulo"]:
+                    if es_media:
+                        p["_titulo_media"] = limpiar(txt)
+                    else:
+                        p["titulo"] = limpiar(txt)
             elif n == "link":
                 href = h.get("href")
                 if href and h.get("rel", "alternate") == "alternate":
@@ -159,6 +165,8 @@ def parsear_feed(datos):
             m = re.search(r'<img[^>]+src=["\'](https?://[^"\']+)', html.unescape(p["desc"]))
             if m:
                 p["imagen"] = m.group(1)
+        p["titulo"] = p["titulo"] or p.pop("_titulo_media", "")
+        p.pop("_titulo_media", None)
         p["desc"] = limpiar(p["desc"], 320)
         if p["titulo"] and p["enlace"].startswith("http"):
             piezas.append(p)
@@ -304,7 +312,38 @@ def agrupar(piezas):
         g["ft"] |= p["_ft"]
         for w in p["_ft"]:
             indice.setdefault(w, set()).add(mejor)
-    return grupos
+    return fusionar(grupos)
+
+
+UMBRAL_FUSION = 0.45  # dos grupos tan parecidos son el mismo hecho contado en dos tandas
+
+
+def fusionar(grupos):
+    """Segunda pasada: une grupos que quedaron separados por el orden de llegada."""
+    cambiado = True
+    while cambiado:
+        cambiado = False
+        multi = [g for g in grupos if g["piezas"]]
+        multi.sort(key=lambda g: len(g["piezas"]), reverse=True)
+        for i, a in enumerate(multi):
+            if not a["piezas"]:
+                continue
+            for b in multi[i + 1:]:
+                if not b["piezas"] or len(a["ft"] & b["ft"]) < 3:
+                    continue
+                if abs((a["min"] - b["min"]).total_seconds()) > MAX_SEPARACION_H * 3600:
+                    continue
+                sim = coseno(b["suma"], a["suma"], a["norma"]) / (b["norma"] or 1.0)
+                if sim >= UMBRAL_FUSION:
+                    a["piezas"] += b["piezas"]
+                    for w, x in b["suma"].items():
+                        a["suma"][w] = a["suma"].get(w, 0.0) + x
+                    a["norma"] = math.sqrt(sum(x * x for x in a["suma"].values()))
+                    a["ft"] |= b["ft"]
+                    a["min"] = min(a["min"], b["min"])
+                    b["piezas"] = []
+                    cambiado = True
+    return [g for g in grupos if g["piezas"]]
 
 
 LADO = {"izquierda": "izquierda", "centro-izquierda": "izquierda", "centro": "centro",
