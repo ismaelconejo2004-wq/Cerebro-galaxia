@@ -46,12 +46,25 @@
 <main class="contenido">
   <!-- Portada / Última hora -->
   <section id="vista-noticias" class="vista">
+    <h2 class="vista-titulo" id="vista-titulo"></h2>
+    <p class="vista-sub" id="vista-sub"></p>
+    <div class="buscador">
+      <div class="buscador-caja">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM20 20l-4-4"/></svg>
+        <input id="buscar" type="search" placeholder="Buscar noticias o países…" autocomplete="off" aria-label="Buscar noticias">
+      </div>
+      <select id="filtro-pais" class="selector" aria-label="Filtrar por país"></select>
+    </div>
     <div class="filtro-fila">
       <label class="filtro">
         <input type="checkbox" id="solo-contrastadas">
         <span class="interruptor" aria-hidden="true"></span>
         Solo confirmadas por 2 o más medios
       </label>
+      <div class="orden" role="group" aria-label="Orden">
+        <button type="button" data-orden="relevancia" aria-pressed="true">Destacadas</button>
+        <button type="button" data-orden="recientes" aria-pressed="false">Recientes</button>
+      </div>
     </div>
     <div id="lista" class="lista" aria-live="polite"></div>
   </section>
@@ -59,7 +72,11 @@
   <!-- Mi zona -->
   <section id="vista-zona" class="vista" hidden>
     <div class="zona-cabecera">
-      <label class="zona-etiqueta" for="zona-buscar">Tu pueblo o ciudad</label>
+      <div class="orden orden-zona" role="group" aria-label="Nivel local">
+        <button type="button" data-modo="localidad" aria-pressed="true">Localidad</button>
+        <button type="button" data-modo="comarca" aria-pressed="false">Comarca</button>
+      </div>
+      <label class="zona-etiqueta" for="zona-buscar" id="zona-etiqueta">Tu pueblo o ciudad</label>
       <div class="zona-buscador">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM20 20l-4-4"/></svg>
         <input id="zona-buscar" type="search" placeholder="Busca, por ejemplo: Sevilla" autocomplete="off" list="zona-opciones">
@@ -74,7 +91,7 @@
   <section id="vista-medios" class="vista" hidden>
     <article class="ficha">
       <h2 class="ficha-titulo">Cómo se contrasta cada noticia</h2>
-      <p>Cada pocos minutos, el periódico lee las portadas de medios y agencias de referencia. Cuando varios medios publican el mismo hecho, se agrupan en una sola noticia y verás cuántos medios independientes lo cuentan:</p>
+      <p>Cada pocos minutos, el periódico lee las portadas de medios y agencias de España y de otros países (los extranjeros se traducen automáticamente al español). Cuando varios medios publican el mismo hecho, se agrupan en una sola noticia y verás cuántos medios independientes lo cuentan:</p>
       <ul class="leyenda">
         <li><span class="sello sello-contrastada">Contrastada</span><span>La cuentan 3 medios o más.</span></li>
         <li><span class="sello sello-confirmada">2 medios</span><span>La cuentan dos medios.</span></li>
@@ -88,7 +105,7 @@
         <span><i style="background:var(--derecha)"></i>Derecha</span>
         <span><i style="background:var(--internacional)"></i>Internacional</span>
       </div>
-      <p class="nota">La clasificación de cada medio es aproximada. El titular se toma, cuando existe, de una agencia o un medio público. Pulsa una noticia para ver cómo la titula cada medio y leerla en su web.</p>
+      <p class="nota">La clasificación de cada medio es aproximada. El titular se toma, cuando existe, de una agencia o un medio público. Los titulares de medios de otros países son traducciones automáticas: al abrir una noticia ves también el titular original. Los medios estatales o públicos llevan una etiqueta para que lo tengas en cuenta. Pulsa una noticia para ver cómo la titula cada medio y leerla en su web.</p>
     </article>
     <article class="ficha">
       <h2 class="ficha-titulo">Medios consultados</h2>
@@ -106,17 +123,21 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h12v14H6a2 2 0 0 1-2-2V5zm12 4h4v8a2 2 0 0 1-2 2h-2M7 8h6M7 12h6M7 16h4"/></svg>
     Portada
   </button>
-  <button type="button" data-vista="Última hora">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zm0 4v5l3 2"/></svg>
-    Última hora
+  <button type="button" data-vista="Mundo">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM3 12h18M12 3c2.6 2.5 3.8 5.5 3.8 9S14.6 18.500 12 21c-2.6-2.5-3.800-5.500-3.800-9S9.400 5.500 12 3z"/></svg>
+    Mundo
+  </button>
+  <button type="button" data-vista="España">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 1h12l-2.500 4L17 13H5"/></svg>
+    España
   </button>
   <button type="button" data-vista="Mi zona">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zm0-9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.200-7-11.500A7 7 0 0 1 19 9.500C19 14.800 12 21 12 21zm0-9a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z"/></svg>
     Mi zona
   </button>
   <button type="button" data-vista="Medios">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zm0 8v5m0-8.5v.5"/></svg>
-    Cómo funciona
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zm0 8v5m0-8.500v.500"/></svg>
+    Método
   </button>
 </nav>
 

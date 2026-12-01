@@ -6,16 +6,25 @@
   var COLOR_LADO = { izquierda: "var(--izquierda)", centro: "var(--centro)", derecha: "var(--derecha)", internacional: "var(--internacional)" };
   var LADO_DE = { "izquierda": "izquierda", "centro-izquierda": "izquierda", "centro": "centro", "centro-derecha": "derecha", "derecha": "derecha", "internacional": "internacional" };
   var ORDEN_SECCIONES = ["España", "Internacional", "Economía", "Sociedad", "Ciencia y tecnología", "Cultura", "Deportes", "General"];
+  var VISTAS_NOTICIAS = { "Portada": 1, "Mundo": 1, "España": 1 };
+  var TITULOS = {
+    "Portada": ["Portada", "Lo más contrastado del día, dentro y fuera de España."],
+    "Mundo": ["Mundo", "Prensa de varios países, traducida al español. Pesa más lo que cuentan medios de países distintos."],
+    "España": ["España", "Medios españoles de todo el espectro, contrastados entre sí."]
+  };
 
   var $ = function (id) { return document.getElementById(id); };
   var datos = null, pendiente = null, local = null, cargandoLocal = null;
   var fuentesPorId = {};
-  var estado = { vista: "Portada", seccion: "Todo", solo: false, zona: "" };
+  var estado = { vista: "Portada", seccion: "Todo", solo: false, zona: "", comarca: "", zonaModo: "localidad", orden: "relevancia" };
+  var busqueda = { q: "", pais: "" }; // no se guardan: cada visita empieza limpia
   try {
     var g = JSON.parse(localStorage.getItem("periodico-prefs") || "{}");
-    ["vista", "seccion", "zona"].forEach(function (k) { if (typeof g[k] === "string") estado[k] = g[k]; });
+    ["vista", "seccion", "zona", "comarca", "zonaModo", "orden"].forEach(function (k) { if (typeof g[k] === "string") estado[k] = g[k]; });
     estado.solo = !!g.solo;
   } catch (e) {}
+  if (estado.vista === "Última hora") { estado.vista = "Portada"; estado.orden = "recientes"; }
+  if (!VISTAS_NOTICIAS[estado.vista] && estado.vista !== "Mi zona" && estado.vista !== "Medios") estado.vista = "Portada";
   function guardarPrefs() { try { localStorage.setItem("periodico-prefs", JSON.stringify(estado)); } catch (e) {} }
 
   var hoy = new Date().toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
@@ -40,7 +49,7 @@
     if (texto != null) e.textContent = texto;
     return e;
   }
-  function sinAcentos(s) { return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
+  function sinAcentos(s) { return String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
 
   function textoLados(lados) {
     var nombres = { izquierda: "izquierda", centro: "centro", derecha: "derecha", internacional: "internacionales" };
@@ -55,13 +64,21 @@
     if (n.nivel === "confirmada") return ["sello sello-confirmada", "2 medios"];
     return ["sello sello-unica", "Una fuente"];
   }
+  function textoBusqueda(n) {
+    if (!n._busca) {
+      var partes = [n.titulo, n.resumen || "", (n.menciona || []).join(" "), (n.paises_medios || []).join(" ")];
+      n.cobertura.forEach(function (c) { partes.push(c.titulo); });
+      n._busca = sinAcentos(partes.join(" "));
+    }
+    return n._busca;
+  }
 
   // ---------------------------------------------------------------- tarjeta de noticia
-  function crearNoticia(n, estilo, local) {
+  function crearNoticia(n, estilo, esLocal) {
     var art = $("plantilla-noticia").content.firstElementChild.cloneNode(true);
     art.classList.add(estilo);
     var seccion = art.querySelector(".noticia-seccion");
-    seccion.textContent = local ? (n.cobertura[0] ? n.cobertura[0].fuente : "") : n.seccion;
+    seccion.textContent = esLocal ? (n.cobertura[0] ? n.cobertura[0].fuente : "") : n.seccion;
     art.querySelector(".noticia-hora").textContent = haceCuanto(n.ultima);
     art.querySelector(".noticia-titulo").textContent = n.titulo;
     var res = art.querySelector(".noticia-resumen");
@@ -71,7 +88,7 @@
     // Sin foto del medio: recuadro con la inicial de la sección, para que todas las noticias tengan imagen
     function marcador() {
       img.remove(); foto.classList.add("marcador");
-      var nombre = (local ? (n.cobertura[0] ? n.cobertura[0].fuente : "") : n.seccion) || "Noticia";
+      var nombre = (esLocal ? (n.cobertura[0] ? n.cobertura[0].fuente : "") : n.seccion) || "Noticia";
       foto.appendChild(el("span", "marcador-letra", nombre.charAt(0)));
       foto.appendChild(el("span", "marcador-texto", nombre));
     }
@@ -87,20 +104,24 @@
     var espectro = art.querySelector(".espectro"), espTexto = art.querySelector(".espectro-texto");
     if (n.lados) {
       espectro.querySelectorAll("i").forEach(function (b) { if (n.lados.indexOf(b.dataset.lado) >= 0) b.classList.add("activo"); });
-      espTexto.textContent = textoLados(n.lados);
+      espTexto.textContent = textoLados(n.lados) + (n.n_paises > 1 ? " · " + n.n_paises + " países" : "");
     } else { espectro.remove(); espTexto.remove(); }
 
     var ul = art.querySelector(".cobertura-lista");
     n.cobertura.forEach(function (c) {
-      var f = fuentesPorId[c.fuente] || { nombre: c.fuente, orientacion: local ? null : "centro" };
+      var f = fuentesPorId[c.fuente] || { nombre: c.fuente, orientacion: esLocal ? null : "centro" };
       var li = el("li"), a = el("a"), cuerpo = el("span");
       var url = enlaceSeguro(c.enlace);
       if (url) { a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; }
-      var medio = el("span", "cobertura-medio", f.nombre + " · " + horaLocal(c.fecha));
+      var rotulo = f.nombre + (f.pais && f.pais !== "España" ? " (" + f.pais + ")" : "") + " · " + horaLocal(c.fecha);
+      var medio = el("span", "cobertura-medio", rotulo);
       medio.style.setProperty("--punto", f.orientacion ? COLOR_LADO[LADO_DE[f.orientacion]] : "var(--acento)");
       cuerpo.appendChild(medio);
-      cuerpo.appendChild(el("span", "cobertura-texto", c.titulo));
-      cuerpo.querySelector(".cobertura-texto").style.display = "block";
+      if (f.titularidad) cuerpo.appendChild(el("span", "cobertura-aviso", f.titularidad));
+      var t = el("span", "cobertura-texto", c.titulo);
+      t.style.display = "block";
+      cuerpo.appendChild(t);
+      if (c.original) { var o = el("span", "cobertura-original", "Original: " + c.original); o.style.display = "block"; cuerpo.appendChild(o); }
       a.appendChild(cuerpo); li.appendChild(a); ul.appendChild(li);
     });
     if (n.cobertura.length === 1) art.querySelector(".cobertura-titulo").textContent = "Leer en el medio";
@@ -134,18 +155,33 @@
     document.querySelectorAll(".pestanas button").forEach(function (b) {
       if (b.dataset.vista === estado.vista) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
     });
-    var esNoticias = estado.vista === "Portada" || estado.vista === "Última hora";
+    var esNoticias = !!VISTAS_NOTICIAS[estado.vista];
     $("vista-noticias").hidden = !esNoticias;
     $("vista-zona").hidden = estado.vista !== "Mi zona";
     $("vista-medios").hidden = estado.vista !== "Medios";
     $("barra-secciones").hidden = !esNoticias;
+    if (esNoticias) {
+      $("vista-titulo").textContent = TITULOS[estado.vista][0];
+      $("vista-sub").textContent = TITULOS[estado.vista][1];
+    }
   }
 
-  function pintarSecciones() {
+  // noticias del ámbito de la pestaña actual (sin aplicar filtros)
+  function delAmbito() {
+    if (!datos) return [];
+    var v = estado.vista;
+    return datos.noticias.filter(function (n) {
+      if (v === "Mundo") return n.ambito === "mundo";
+      if (v === "España") return n.ambito === "españa";
+      return true;
+    });
+  }
+
+  function pintarSecciones(base) {
     var cont = $("secciones");
     cont.textContent = "";
     var presentes = {};
-    (datos ? datos.noticias : []).forEach(function (n) { presentes[n.seccion] = true; });
+    base.forEach(function (n) { presentes[n.seccion] = true; });
     var lista = ["Todo"].concat(ORDEN_SECCIONES.filter(function (s) { return presentes[s]; }));
     if (lista.indexOf(estado.seccion) < 0) estado.seccion = "Todo";
     lista.forEach(function (s) {
@@ -153,37 +189,87 @@
       b.type = "button";
       b.setAttribute("aria-pressed", s === estado.seccion ? "true" : "false");
       b.addEventListener("click", function () {
-        estado.seccion = s; guardarPrefs(); pintarSecciones(); pintarNoticias(); window.scrollTo({ top: 0 });
+        estado.seccion = s; guardarPrefs(); pintarNoticias(); window.scrollTo({ top: 0 });
       });
       cont.appendChild(b);
     });
   }
 
+  // desplegable de países: "sobre" (de qué país trata) y "de medios de" (qué país lo cuenta)
+  function pintarPaises(base) {
+    var sel = $("filtro-pais");
+    var sobre = {}, medios = {};
+    base.forEach(function (n) {
+      (n.menciona || []).forEach(function (p) { sobre[p] = (sobre[p] || 0) + 1; });
+      (n.paises_medios || []).forEach(function (p) { medios[p] = (medios[p] || 0) + 1; });
+    });
+    function orden(o) { return Object.keys(o).sort(function (a, b) { return o[b] - o[a] || a.localeCompare(b, "es"); }); }
+    var previo = busqueda.pais;
+    sel.textContent = "";
+    var todos = el("option", null, "Todos los países"); todos.value = ""; sel.appendChild(todos);
+    [["m", "Noticias sobre…", sobre], ["p", "Contadas por medios de…", medios]].forEach(function (grp) {
+      var nombres = orden(grp[2]);
+      if (!nombres.length) return;
+      var og = el("optgroup"); og.label = grp[1];
+      nombres.forEach(function (p) {
+        var o = el("option", null, p + " (" + grp[2][p] + ")");
+        o.value = grp[0] + ":" + p;
+        og.appendChild(o);
+      });
+      sel.appendChild(og);
+    });
+    var existe = Array.prototype.some.call(sel.options, function (o) { return o.value === previo; });
+    busqueda.pais = existe ? previo : "";
+    sel.value = busqueda.pais;
+  }
+
+  function filtrar(base) {
+    var ns = base.slice();
+    if (estado.solo) ns = ns.filter(function (n) { return n.n_fuentes >= 2; });
+    if (estado.seccion !== "Todo") ns = ns.filter(function (n) { return n.seccion === estado.seccion; });
+    if (busqueda.pais) {
+      var tipo = busqueda.pais.charAt(0), pais = busqueda.pais.slice(2);
+      ns = ns.filter(function (n) { return ((tipo === "m" ? n.menciona : n.paises_medios) || []).indexOf(pais) >= 0; });
+    }
+    if (busqueda.q) {
+      var palabras = sinAcentos(busqueda.q).split(/\s+/).filter(Boolean);
+      ns = ns.filter(function (n) { var t = textoBusqueda(n); return palabras.every(function (w) { return t.indexOf(w) >= 0; }); });
+    }
+    return ns;
+  }
+
   function pintarNoticias() {
     var cont = $("lista");
     if (!datos) { esqueleto(cont, 4); return; }
+    var base = delAmbito();
+    pintarSecciones(base);
+    pintarPaises(base);
+    document.querySelectorAll(".orden:not(.orden-zona) button").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.dataset.orden === estado.orden ? "true" : "false");
+    });
     cont.textContent = "";
-    var ns = datos.noticias.slice();
-    if (estado.solo) ns = ns.filter(function (n) { return n.n_fuentes >= 2; });
-    if (estado.seccion !== "Todo") ns = ns.filter(function (n) { return n.seccion === estado.seccion; });
+    var ns = filtrar(base);
+    var buscando = !!(busqueda.q || busqueda.pais);
+    if (!ns.length) return vacio(cont, "Nada por aquí", buscando ? "No hay noticias que coincidan con la búsqueda." : "No hay noticias con este filtro ahora mismo.");
 
-    if (estado.vista === "Última hora") {
-      ns.sort(function (a, b) { return new Date(b.ultima) - new Date(a.ultima); });
-      ns = ns.slice(0, 80);
-      if (!ns.length) return vacio(cont, "Nada por aquí", "No hay noticias con este filtro ahora mismo.");
+    if (estado.orden === "recientes" || buscando) {
+      if (estado.orden === "recientes") ns.sort(function (a, b) { return new Date(b.ultima) - new Date(a.ultima); });
+      else ns.sort(function (a, b) { return b.puntuacion - a.puntuacion; });
+      if (buscando) cont.appendChild(el("h2", "titulo-bloque", ns.length + (ns.length === 1 ? " resultado" : " resultados")));
       var bloque = "";
-      ns.forEach(function (n) {
-        var h = new Date(n.ultima), etiqueta = (Date.now() - h) < 3600000 ? "En la última hora" :
-          (h.toDateString() === new Date().toDateString() ? "Hoy" : "Antes");
-        if (etiqueta !== bloque) { cont.appendChild(el("h2", "titulo-bloque", etiqueta)); bloque = etiqueta; }
+      ns.slice(0, 120).forEach(function (n) {
+        if (estado.orden === "recientes") {
+          var h = new Date(n.ultima), etiqueta = (Date.now() - h) < 3600000 ? "En la última hora" :
+            (h.toDateString() === new Date().toDateString() ? "Hoy" : "Antes");
+          if (etiqueta !== bloque) { cont.appendChild(el("h2", "titulo-bloque", etiqueta)); bloque = etiqueta; }
+        }
         cont.appendChild(crearNoticia(n, "fila"));
       });
       return;
     }
-    // Portada: primero lo contrastado; lo de una sola fuente, al final
+    // Destacadas: primero lo contrastado; lo de una sola fuente, al final
     var multi = ns.filter(function (n) { return n.n_fuentes >= 2; });
     var unicas = ns.filter(function (n) { return n.n_fuentes < 2; });
-    if (!multi.length && !unicas.length) return vacio(cont, "Nada por aquí", "No hay noticias con este filtro ahora mismo.");
     var conFoto = multi.filter(function (n) { return n.imagen; });
     var primera = conFoto[0] || multi[0] || unicas[0];
     cont.appendChild(crearNoticia(primera, "destacada"));
@@ -193,7 +279,7 @@
       cont.appendChild(el("h2", "titulo-bloque", "Más noticias contrastadas"));
       resto.slice(4, 50).forEach(function (n) { cont.appendChild(crearNoticia(n, "fila")); });
     }
-    var sueltas = unicas.filter(function (n) { return n !== primera; }).slice(0, 30);
+    var sueltas = unicas.filter(function (n) { return n !== primera; }).slice(0, 40);
     if (sueltas.length) {
       cont.appendChild(el("h2", "titulo-bloque", "Contadas por un solo medio"));
       sueltas.forEach(function (n) { cont.appendChild(crearNoticia(n, "fila")); });
@@ -203,33 +289,50 @@
   function pintarFuentes() {
     var cont = $("lista-fuentes");
     cont.textContent = "";
-    var grupos = [["izquierda", "Izquierda y centro-izquierda"], ["centro", "Centro y agencias"], ["derecha", "Derecha y centro-derecha"], ["internacional", "Internacionales en español"]];
-    grupos.forEach(function (gr) {
-      var fs = datos.fuentes.filter(function (f) { return LADO_DE[f.orientacion] === gr[0]; });
+    var propios = datos.fuentes.filter(function (f) { return (f.idioma || "es") === "es" && (f.pais || "España") === "España"; });
+    var enEspanol = datos.fuentes.filter(function (f) { return (f.idioma || "es") === "es" && (f.pais || "España") !== "España"; });
+    var extranjeras = datos.fuentes.filter(function (f) { return (f.idioma || "es") !== "es"; });
+    function lista(titulo, fs, rotulo) {
       if (!fs.length) return;
-      cont.appendChild(el("h3", null, gr[1]));
+      cont.appendChild(el("h3", null, titulo));
       var ul = el("ul");
       fs.forEach(function (f) {
-        var li = el("li", f.ok ? "" : "caida", f.nombre);
-        li.style.setProperty("--punto", COLOR_LADO[gr[0]]);
-        if (!f.ok) li.title = "No respondió en la última actualización";
+        var li = el("li", f.ok ? "" : "caida", rotulo(f));
+        li.style.setProperty("--punto", COLOR_LADO[LADO_DE[f.orientacion]] || "var(--centro)");
+        var tip = [];
+        if (f.titularidad) tip.push(f.titularidad);
+        if (!f.ok) tip.push("No respondió en la última actualización");
+        if (tip.length) li.title = tip.join(" · ");
         ul.appendChild(li);
       });
       cont.appendChild(ul);
+    }
+    [["izquierda", "España · izquierda y centro-izquierda"], ["centro", "España · centro y agencias"], ["derecha", "España · derecha y centro-derecha"]].forEach(function (gr) {
+      lista(gr[1], propios.filter(function (f) { return LADO_DE[f.orientacion] === gr[0]; }), function (f) { return f.nombre; });
     });
+    lista("Internacionales en español", enEspanol, function (f) { return f.nombre + " · " + f.pais; });
+    var porPais = {};
+    extranjeras.forEach(function (f) { (porPais[f.pais] = porPais[f.pais] || []).push(f); });
+    var paises = Object.keys(porPais).sort(function (a, b) { return a.localeCompare(b, "es"); });
+    if (paises.length) {
+      lista("Prensa de otros países (titulares traducidos)", [].concat.apply([], paises.map(function (p) { return porPais[p]; })),
+        function (f) { return f.nombre + " · " + f.pais; });
+    }
   }
 
   function pintarEstado() {
     var e = $("estado");
     e.classList.remove("error");
-    var ok = datos.fuentes.filter(function (f) { return f.ok; }).length;
+    var ok = datos.fuentes.filter(function (f) { return f.ok; });
+    var paises = {};
+    ok.forEach(function (f) { paises[f.pais || "España"] = 1; });
     // Si la edición tiene más de 90 minutos, se avisa con claridad en lugar de aparentar que está al día
     var antigua = Date.now() - new Date(datos.generado).getTime() > 90 * 60 * 1000;
     e.classList.toggle("antigua", antigua);
-    $("estado-texto").textContent = (antigua ? "Edición antigua · " : "Actualizado ") + haceCuanto(datos.generado) + " · " + ok + " medios consultados";
+    $("estado-texto").textContent = (antigua ? "Edición antigua · " : "Actualizado ") + haceCuanto(datos.generado) + " · " + ok.length + " medios de " + Object.keys(paises).length + " países";
   }
 
-  // ---------------------------------------------------------------- mi zona
+  // ---------------------------------------------------------------- mi zona (localidad y comarca)
   function cargarLocal() {
     if (cargandoLocal) return cargandoLocal;
     cargandoLocal = fetch(URL_LOCAL + "?t=" + Date.now(), { cache: "no-store" })
@@ -240,27 +343,48 @@
   }
 
   function elegirZona(nombre) {
-    estado.zona = nombre; guardarPrefs();
+    if (estado.zonaModo === "comarca") estado.comarca = nombre; else estado.zona = nombre;
+    guardarPrefs();
     $("zona-buscar").value = "";
     pintarZona();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
+  function cambiarModo(modo, nombre) {
+    estado.zonaModo = modo;
+    if (nombre) { if (modo === "comarca") estado.comarca = nombre; else estado.zona = nombre; }
+    guardarPrefs(); $("zona-buscar").value = ""; pintarZona(); window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function enlaceExterno(clase, texto, url) {
+    var a = el("a", clase, texto);
+    a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
+    return a;
+  }
 
   function pintarZona(fallo) {
     var res = $("zona-resultado"), sug = $("zona-sugeridas"), opciones = $("zona-opciones");
+    document.querySelectorAll(".orden-zona button").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.dataset.modo === estado.zonaModo ? "true" : "false");
+    });
+    var esComarca = estado.zonaModo === "comarca";
+    $("zona-etiqueta").textContent = esComarca ? "Tu comarca" : "Tu pueblo o ciudad";
+    $("zona-buscar").placeholder = esComarca ? "Busca, por ejemplo: Maresme" : "Busca, por ejemplo: Sevilla";
     if (!local) {
       if (fallo) { res.textContent = ""; vacio(res, "Sin conexión", "No se han podido cargar las noticias locales. Prueba de nuevo en un momento."); }
       else esqueleto(res, 3);
       return;
     }
-    var locs = local.localidades;
-    if (!opciones.childElementCount) locs.forEach(function (l) { var o = el("option"); o.value = l.nombre; opciones.appendChild(o); });
-    var destacadas = locs.filter(function (l) { return l.destacada; });
-    if (!estado.zona && destacadas[0]) estado.zona = destacadas[0].nombre;
-    var actual = locs.filter(function (l) { return l.nombre === estado.zona; })[0];
+    var comarcas = local.comarcas || [];
+    if (esComarca && !comarcas.length) { sug.textContent = ""; res.textContent = ""; return vacio(res, "Comarcas en preparación", "Las noticias por comarca aparecerán en la próxima actualización."); }
+    var lista = esComarca ? comarcas : local.localidades;
+    opciones.textContent = "";
+    lista.forEach(function (l) { var o = el("option"); o.value = l.nombre; opciones.appendChild(o); });
+    var destacadas = lista.filter(function (l) { return l.destacada; });
+    var clave = esComarca ? "comarca" : "zona";
+    if (!estado[clave] && destacadas[0]) estado[clave] = destacadas[0].nombre;
+    var actual = lista.filter(function (l) { return l.nombre === estado[clave]; })[0];
 
     sug.textContent = "";
-    var chips = destacadas.slice();
+    var chips = (esComarca ? lista : destacadas).slice();
     if (actual && chips.indexOf(actual) < 0) chips.push(actual);
     chips.forEach(function (l) {
       var b = el("button", "chip", l.nombre);
@@ -271,26 +395,38 @@
     });
 
     res.textContent = "";
-    if (!actual) return vacio(res, "Elige tu localidad", "Escribe el nombre de tu pueblo o ciudad arriba.");
+    if (!actual) return vacio(res, esComarca ? "Elige tu comarca" : "Elige tu localidad", "Escribe el nombre arriba o elige una de las sugeridas.");
     res.appendChild(el("h2", "zona-titulo", actual.nombre));
-    if (actual.region) res.appendChild(el("p", "zona-region", actual.region));
+    if (actual.region) res.appendChild(el("p", "zona-region", (esComarca ? "Comarca · " : "") + actual.region));
 
     var enlaces = el("div", "zona-enlaces");
-    (actual.oficial || []).forEach(function (o) {
-      var url = enlaceSeguro(o.url);
-      if (!url) return;
-      var a = el("a", "enlace-oficial", o.etiqueta);
-      a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
-      enlaces.appendChild(a);
-    });
-    var x = el("a", "enlace-oficial red", "Qué se dice en X");
-    x.href = "https://x.com/search?f=live&q=" + encodeURIComponent('"' + actual.nombre + '"');
-    x.target = "_blank"; x.rel = "noopener noreferrer";
+    if (esComarca) {
+      if (actual.localidades && actual.localidades.length) {
+        actual.localidades.forEach(function (nombre) {
+          var b = el("button", "enlace-oficial", "Ver " + nombre);
+          b.type = "button";
+          b.addEventListener("click", function () { cambiarModo("localidad", nombre); });
+          enlaces.appendChild(b);
+        });
+      }
+    } else {
+      (actual.oficial || []).forEach(function (o) {
+        var url = enlaceSeguro(o.url);
+        if (url) enlaces.appendChild(enlaceExterno("enlace-oficial", o.etiqueta, url));
+      });
+      var com = comarcas.filter(function (c) { return (c.localidades || []).indexOf(actual.nombre) >= 0; })[0];
+      if (com) {
+        var bc = el("button", "enlace-oficial", "Comarca: " + com.nombre);
+        bc.type = "button";
+        bc.addEventListener("click", function () { cambiarModo("comarca", com.nombre); });
+        enlaces.appendChild(bc);
+      }
+    }
+    var busca = esComarca ? actual.nombre : actual.nombre;
+    var x = enlaceExterno("enlace-oficial red", "Qué se dice en X", "https://x.com/search?f=live&q=" + encodeURIComponent('"' + busca + '"'));
     enlaces.appendChild(x);
-    var ig = el("a", "enlace-oficial red", "#" + sinAcentos(actual.nombre).replace(/[^a-z0-9]/g, "") + " en Instagram");
-    ig.href = "https://www.instagram.com/explore/tags/" + encodeURIComponent(sinAcentos(actual.nombre).replace(/[^a-z0-9]/g, "")) + "/";
-    ig.target = "_blank"; ig.rel = "noopener noreferrer";
-    enlaces.appendChild(ig);
+    var tag = sinAcentos(busca).replace(/[^a-z0-9]/g, "");
+    enlaces.appendChild(enlaceExterno("enlace-oficial red", "#" + tag + " en Instagram", "https://www.instagram.com/explore/tags/" + encodeURIComponent(tag) + "/"));
     res.appendChild(enlaces);
 
     var ns = actual.noticias.slice();
@@ -304,10 +440,14 @@
     if (!local) return;
     var q = sinAcentos(ev.target.value.trim());
     if (!q) return;
-    var hit = local.localidades.filter(function (l) { return sinAcentos(l.nombre) === q; })[0] ||
-      local.localidades.filter(function (l) { return sinAcentos(l.nombre).indexOf(q) === 0; })[0] ||
-      local.localidades.filter(function (l) { return sinAcentos(l.nombre).indexOf(q) >= 0; })[0];
+    var lista = estado.zonaModo === "comarca" ? (local.comarcas || []) : local.localidades;
+    var hit = lista.filter(function (l) { return sinAcentos(l.nombre) === q; })[0] ||
+      lista.filter(function (l) { return sinAcentos(l.nombre).indexOf(q) === 0; })[0] ||
+      lista.filter(function (l) { return sinAcentos(l.nombre).indexOf(q) >= 0; })[0];
     if (hit) elegirZona(hit.nombre);
+  });
+  document.querySelectorAll(".orden-zona button").forEach(function (b) {
+    b.addEventListener("click", function () { cambiarModo(b.dataset.modo); });
   });
 
   // ---------------------------------------------------------------- carga y actualización
@@ -317,7 +457,7 @@
     d.fuentes.forEach(function (f) { fuentesPorId[f.id] = f; });
     pendiente = null;
     $("aviso-nuevas").hidden = true;
-    pintarSecciones(); pintarNoticias(); pintarFuentes(); pintarEstado();
+    pintarPestanas(); pintarNoticias(); pintarFuentes(); pintarEstado();
   }
   function hayAbiertas() { return !!document.querySelector('.noticia-cabeza[aria-expanded="true"]'); }
 
@@ -368,7 +508,7 @@
   function irA(vista) {
     estado.vista = vista; guardarPrefs();
     pintarPestanas();
-    if (vista === "Portada" || vista === "Última hora") pintarNoticias();
+    if (VISTAS_NOTICIAS[vista]) pintarNoticias();
     if (vista === "Mi zona") { pintarZona(); cargarLocal(); }
     window.scrollTo({ top: 0 });
   }
@@ -383,6 +523,17 @@
   });
   $("solo-contrastadas").addEventListener("change", function (ev) {
     estado.solo = ev.target.checked; guardarPrefs(); pintarNoticias();
+    if (estado.vista === "Mi zona") pintarZona();
+  });
+  var temporizadorBuscar = null;
+  $("buscar").addEventListener("input", function (ev) {
+    var v = ev.target.value;
+    clearTimeout(temporizadorBuscar);
+    temporizadorBuscar = setTimeout(function () { busqueda.q = v.trim(); pintarNoticias(); }, 180);
+  });
+  $("filtro-pais").addEventListener("change", function (ev) { busqueda.pais = ev.target.value; pintarNoticias(); });
+  document.querySelectorAll(".orden:not(.orden-zona) button").forEach(function (b) {
+    b.addEventListener("click", function () { estado.orden = b.dataset.orden; guardarPrefs(); pintarNoticias(); });
   });
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") cargar(false); });
   setInterval(function () { if (document.visibilityState === "visible") cargar(false); }, CADA_MS);
