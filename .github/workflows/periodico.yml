@@ -1,0 +1,51 @@
+# Periódico contrastado: cada 30 minutos lee los medios, agrupa y contrasta
+# las noticias y publica la app en GitHub Pages.
+name: Periódico - actualizar noticias
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"   # cada 30 minutos
+  workflow_dispatch:          # botón "Run workflow" para actualizar a mano
+  push:
+    branches: [main]
+    paths:
+      - "proyectos/periodico/**"
+      - ".github/workflows/periodico.yml"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: periodico
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: proyectos/periodico
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Leer medios y contrastar noticias
+        run: python3 proyectos/periodico/scripts/actualizar.py
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: proyectos/periodico/web
+
+      - name: Publicar
+        id: publicar
+        uses: actions/deploy-pages@v4

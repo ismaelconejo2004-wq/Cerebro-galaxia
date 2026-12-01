@@ -1,0 +1,24 @@
+{
+  "_nota": "Lista de medios que lee el periódico. 'orientacion' es aproximada (según análisis independientes de medios) y sirve solo para ver si una noticia la cuentan medios de distinto signo. Valores: izquierda, centro-izquierda, centro, centro-derecha, derecha, internacional.",
+  "fuentes": [
+    {"id": "efe", "nombre": "Agencia EFE", "tipo": "agencia", "orientacion": "centro", "feeds": ["https://efe.com/feed/"]},
+    {"id": "europapress", "nombre": "Europa Press", "tipo": "agencia", "orientacion": "centro", "feeds": ["https://www.europapress.es/rss/rss.aspx"]},
+    {"id": "rtve", "nombre": "RTVE", "tipo": "publico", "orientacion": "centro", "feeds": ["https://api2.rtve.es/rss/temas_noticias.xml"]},
+    {"id": "elpais", "nombre": "El País", "tipo": "diario", "orientacion": "centro-izquierda", "feeds": ["https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada", "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/internacional/portada"]},
+    {"id": "elperiodico", "nombre": "El Periódico", "tipo": "diario", "orientacion": "centro-izquierda", "feeds": ["https://www.elperiodico.com/es/rss/rss_portada.xml"]},
+    {"id": "eldiario", "nombre": "elDiario.es", "tipo": "diario", "orientacion": "izquierda", "feeds": ["https://www.eldiario.es/rss/"]},
+    {"id": "publico", "nombre": "Público", "tipo": "diario", "orientacion": "izquierda", "feeds": ["https://www.publico.es/rss/"]},
+    {"id": "lavanguardia", "nombre": "La Vanguardia", "tipo": "diario", "orientacion": "centro", "feeds": ["https://www.lavanguardia.com/rss/home.xml"]},
+    {"id": "20minutos", "nombre": "20minutos", "tipo": "diario", "orientacion": "centro", "feeds": ["https://www.20minutos.es/rss/"]},
+    {"id": "elmundo", "nombre": "El Mundo", "tipo": "diario", "orientacion": "centro-derecha", "feeds": ["https://e00-elmundo.uecdn.es/elmundo/rss/portada.xml", "https://e00-elmundo.uecdn.es/elmundo/rss/internacional.xml"]},
+    {"id": "elconfidencial", "nombre": "El Confidencial", "tipo": "diario", "orientacion": "centro-derecha", "feeds": ["https://rss.elconfidencial.com/espana/", "https://rss.elconfidencial.com/mundo/", "https://rss.elconfidencial.com/economia/"]},
+    {"id": "elespanol", "nombre": "El Español", "tipo": "diario", "orientacion": "centro-derecha", "feeds": ["https://www.elespanol.com/rss/"]},
+    {"id": "abc", "nombre": "ABC", "tipo": "diario", "orientacion": "derecha", "feeds": ["https://www.abc.es/rss/2.0/portada/"]},
+    {"id": "larazon", "nombre": "La Razón", "tipo": "diario", "orientacion": "derecha", "feeds": ["https://www.larazon.es/rss/portada.xml"]},
+    {"id": "bbcmundo", "nombre": "BBC Mundo", "tipo": "internacional", "orientacion": "internacional", "feeds": ["https://feeds.bbci.co.uk/mundo/rss.xml"]},
+    {"id": "dw", "nombre": "DW Español", "tipo": "internacional", "orientacion": "internacional", "feeds": ["https://rss.dw.com/xml/rss-es-all"]},
+    {"id": "france24", "nombre": "France 24", "tipo": "internacional", "orientacion": "internacional", "feeds": ["https://www.france24.com/es/rss"]},
+    {"id": "euronews", "nombre": "Euronews", "tipo": "internacional", "orientacion": "internacional", "feeds": ["https://es.euronews.com/rss"]},
+    {"id": "cnnes", "nombre": "CNN en Español", "tipo": "internacional", "orientacion": "internacional", "feeds": ["https://cnnespanol.cnn.com/feed/"]}
+  ]
+}

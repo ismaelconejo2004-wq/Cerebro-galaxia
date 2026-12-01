@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Diario Contrastado</title>
+<meta name="description" content="Las noticias del día, agrupadas y contrastadas entre medios fiables de todo el espectro.">
+<meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16171a" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Contrastado">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="iconos/icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header class="cabecera">
+  <div class="cabecera-fila">
+    <div>
+      <h1 class="cabecera-titulo">Diario Contrastado</h1>
+      <p class="cabecera-fecha" id="fecha"></p>
+    </div>
+    <button class="boton-icono" id="recargar" aria-label="Actualizar ahora" title="Actualizar ahora">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 4a8 8 0 0 1 7.75 6h-2.08A6 6 0 1 0 18 14h2.03A8 8 0 1 1 12 4Zm5 1.5 3.5 3.5L17 12.5V5.5Z"/></svg>
+    </button>
+  </div>
+  <p class="estado" id="estado" role="status">Cargando las noticias…</p>
+  <nav class="secciones" id="secciones" aria-label="Secciones"></nav>
+  <label class="filtro">
+    <input type="checkbox" id="solo-contrastadas">
+    <span class="interruptor" aria-hidden="true"></span>
+    Solo noticias confirmadas por 2 o más medios
+  </label>
+</header>
+
+<button class="aviso-nuevas" id="aviso-nuevas" hidden>Hay noticias nuevas · Ver</button>
+
+<main id="lista" class="lista" aria-live="polite"></main>
+
+<footer class="pie">
+  <details>
+    <summary>¿Cómo se contrasta cada noticia?</summary>
+    <p>Cada 30 minutos el periódico lee las portadas de medios y agencias de referencia. Cuando varios medios publican el mismo hecho, se agrupan en una sola noticia y se muestra cuántos medios independientes lo cuentan:</p>
+    <ul>
+      <li><span class="sello sello-contrastada">Contrastada</span> la cuentan 3 o más medios.</li>
+      <li><span class="sello sello-confirmada">2 medios</span> la cuentan 2 medios.</li>
+      <li><span class="sello sello-unica">Una fuente</span> solo la publica un medio: tómala con cautela.</li>
+    </ul>
+    <p>La barra de colores indica de qué tipo de medios procede la noticia (izquierda, centro, derecha e internacional), para que veas si la cuentan medios de distinto signo. La clasificación de cada medio es aproximada. El titular se toma, cuando existe, de una agencia o un medio público. Pulsa en una noticia para ver cómo la titula cada medio y leerla en su web.</p>
+  </details>
+  <details>
+    <summary>Medios consultados</summary>
+    <ul id="lista-fuentes" class="lista-fuentes"></ul>
+  </details>
+</footer>
+
+<template id="plantilla-noticia">
+  <article class="noticia">
+    <button class="noticia-cabeza" aria-expanded="false">
+      <img class="noticia-imagen" alt="" loading="lazy" referrerpolicy="no-referrer" hidden>
+      <div class="noticia-texto">
+        <p class="noticia-meta"><span class="noticia-seccion"></span> · <time class="noticia-hora"></time></p>
+        <h2 class="noticia-titulo"></h2>
+        <p class="noticia-resumen"></p>
+        <div class="noticia-contraste">
+          <span class="sello"></span>
+          <span class="espectro" aria-hidden="true"><i data-lado="izquierda"></i><i data-lado="centro"></i><i data-lado="derecha"></i><i data-lado="internacional"></i></span>
+          <span class="espectro-texto"></span>
+        </div>
+      </div>
+    </button>
+    <div class="cobertura" hidden>
+      <p class="cobertura-titulo">Cómo lo cuenta cada medio</p>
+      <ul class="cobertura-lista"></ul>
+    </div>
+  </article>
+</template>
+
+<script src="app.js"></script>
+</body>
+</html>

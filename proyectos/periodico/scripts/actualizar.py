@@ -1,0 +1,423 @@
+#!/usr/bin/env python3
+"""Actualiza el periódico.
+
+1. Lee los RSS de los medios de fuentes.json.
+2. Agrupa las piezas que cuentan el mismo hecho (aunque cada medio lo titule distinto).
+3. Marca cada noticia según cuántos medios independientes la cuentan y de qué signo son.
+4. Escribe web/datos/noticias.json, que es lo que muestra la app.
+
+Solo usa la biblioteca estándar de Python, sin instalar nada.
+Uso:  python3 actualizar.py                 (descarga de internet)
+      python3 actualizar.py --local carpeta  (lee <id_fuente>*.xml de una carpeta, para pruebas)
+"""
+import hashlib
+import html
+import json
+import math
+import os
+import re
+import sys
+import unicodedata
+import urllib.request
+import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SALIDA = os.path.join(RAIZ, "web", "datos", "noticias.json")
+
+VENTANA_HORAS = 48          # solo noticias de las últimas 48 h
+UMBRAL_SIMILITUD = 0.32     # parecido mínimo para considerar que dos piezas cuentan lo mismo
+MAX_SEPARACION_H = 36       # dos piezas a más de 36 h de distancia no se agrupan
+MAX_NOTICIAS = 400
+AGENTE = "Mozilla/5.0 (compatible; PeriodicoContrastado/1.0; +https://github.com/)"
+
+# ---------------------------------------------------------------- utilidades de texto
+
+PALABRAS_VACIAS = set("""
+a al algo algun alguna algunas alguno algunos ante antes aqui asi aun aunque bajo bien cada casi
+como con contra cual cuales cuando cuanto de del desde donde dos durante e el ella ellas ello ellos
+en entre era eran es esa esas ese eso esos esta estaba estan estar este esto estos fue fueron gran
+ha haber habia han hasta hay hace hacer hacia la las le les lo los mas me mi mientras muy mucho
+mucha muchos muchas ni no nos nosotros o otra otras otro otros para pero poco por porque pues que
+quien quienes se segun ser si sido sin sino sobre son su sus tal tambien tan tanto te tiene tienen
+todo todos todas toda tras tu tus un una uno unos unas usted ya yo hoy ayer manana dia dias
+ano anos vez veces ser sera seran puede pueden podria cree dice dicen afirma asegura explica
+directo ultima hora video videos foto fotos claves clave asi minuto noticias noticia
+nuevo nueva nuevos nuevas primer primera tres cuatro cinco mil millones euros
+""".split())
+
+
+def sin_acentos(s):
+    s = unicodedata.normalize("NFD", s)
+    return "".join(c for c in s if unicodedata.category(c) != "Mn")
+
+
+def raiz(p):
+    # "lematizador" muy simple: elecciones -> eleccion, partidos -> partido
+    if len(p) > 5 and p.endswith("es"):
+        return p[:-2]
+    if len(p) > 4 and p.endswith("s"):
+        return p[:-1]
+    return p
+
+
+def fichas(texto):
+    texto = sin_acentos(texto.lower())
+    out = []
+    for p in re.findall(r"[a-z0-9]+", texto):
+        if p in PALABRAS_VACIAS or len(p) < 3 and not p.isdigit():
+            continue
+        if p.isdigit() and len(p) < 2:
+            continue
+        out.append(raiz(p))
+    return out
+
+
+def limpiar(s, maximo=None):
+    if not s:
+        return ""
+    s = html.unescape(s)
+    s = re.sub(r"<[^>]+>", " ", s)
+    s = html.unescape(s)
+    s = re.sub(r"\s+", " ", s).strip()
+    if maximo and len(s) > maximo:
+        corte = s[:maximo].rsplit(" ", 1)[0]
+        s = corte.rstrip(",.;:") + "…"
+    return s
+
+
+def leer_fecha(s):
+    if not s:
+        return None
+    s = s.strip()
+    try:
+        d = parsedate_to_datetime(s)
+    except Exception:
+        d = None
+    if d is None:
+        try:
+            d = datetime.fromisoformat(s.replace("Z", "+00:00"))
+        except Exception:
+            return None
+    if d.tzinfo is None:
+        d = d.replace(tzinfo=timezone.utc)
+    return d.astimezone(timezone.utc)
+
+
+# ---------------------------------------------------------------- lectura de RSS / Atom
+
+def nombre(tag):
+    return tag.rsplit("}", 1)[-1].lower()
+
+
+def parsear_feed(datos):
+    try:
+        raiz_xml = ET.fromstring(datos)
+    except ET.ParseError:
+        texto = datos.decode("utf-8", "replace")
+        texto = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", texto)
+        texto = re.sub(r"&(?!(amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)", "&amp;", texto)
+        texto = re.sub(r"^\s*<\?xml[^>]*\?>", "", texto)
+        raiz_xml = ET.fromstring(texto)
+    piezas = []
+    for el in raiz_xml.iter():
+        if nombre(el.tag) not in ("item", "entry"):
+            continue
+        p = {"titulo": "", "enlace": "", "desc": "", "fecha": None, "imagen": "", "cats": []}
+        for h in el:
+            n = nombre(h.tag)
+            txt = (h.text or "").strip()
+            if n == "title":
+                p["titulo"] = limpiar(txt)
+            elif n == "link":
+                href = h.get("href")
+                if href and h.get("rel", "alternate") == "alternate":
+                    p["enlace"] = p["enlace"] or href
+                elif txt:
+                    p["enlace"] = p["enlace"] or txt
+            elif n in ("description", "summary") and not p["desc"]:
+                p["desc"] = txt
+            elif n in ("encoded", "content") and h.get("url") is None and not p["desc"]:
+                p["desc"] = txt
+            elif n in ("pubdate", "published", "date", "updated") and p["fecha"] is None:
+                p["fecha"] = leer_fecha(txt)
+            elif n == "category":
+                p["cats"].append(sin_acentos((h.get("term") or txt).lower()))
+            elif n in ("thumbnail", "content", "enclosure") and not p["imagen"]:
+                url = h.get("url") or ""
+                tipo = (h.get("type") or h.get("medium") or "image").lower()
+                if url.startswith("http") and ("image" in tipo or n == "thumbnail"):
+                    p["imagen"] = url
+            elif n == "group" and not p["imagen"]:  # media:group > media:content
+                for m in h:
+                    if nombre(m.tag) in ("content", "thumbnail") and (m.get("url") or "").startswith("http"):
+                        p["imagen"] = m.get("url")
+                        break
+        if not p["imagen"] and p["desc"]:
+            m = re.search(r'<img[^>]+src=["\'](https?://[^"\']+)', html.unescape(p["desc"]))
+            if m:
+                p["imagen"] = m.group(1)
+        p["desc"] = limpiar(p["desc"], 320)
+        if p["titulo"] and p["enlace"].startswith("http"):
+            piezas.append(p)
+    return piezas
+
+
+def descargar(url):
+    req = urllib.request.Request(url, headers={"User-Agent": AGENTE, "Accept": "application/rss+xml, application/xml, text/xml, */*"})
+    with urllib.request.urlopen(req, timeout=25) as r:
+        return r.read(6_000_000)
+
+
+def leer_fuente(fuente, carpeta_local=None):
+    piezas, errores = [], []
+    if carpeta_local:
+        datos_lista = []
+        for f in sorted(os.listdir(carpeta_local)):
+            if f.startswith(fuente["id"]) and f.endswith(".xml"):
+                with open(os.path.join(carpeta_local, f), "rb") as fh:
+                    datos_lista.append((f, fh.read()))
+    else:
+        datos_lista = []
+        for url in fuente["feeds"]:
+            try:
+                datos_lista.append((url, descargar(url)))
+            except Exception as e:  # una fuente caída no para el periódico
+                errores.append(f"{url}: {e}")
+    for origen, datos in datos_lista:
+        try:
+            piezas.extend(parsear_feed(datos))
+        except Exception as e:
+            errores.append(f"{origen}: no se pudo leer ({e})")
+    vistos, unicas = set(), []
+    for p in piezas:
+        clave = p["enlace"].split("?")[0]
+        if clave in vistos:
+            continue
+        vistos.add(clave)
+        p["fuente"] = fuente["id"]
+        unicas.append(p)
+    return fuente, unicas, errores
+
+
+# ---------------------------------------------------------------- secciones
+
+SECCIONES_URL = [
+    ("Deportes", "deporte deportes futbol baloncesto tenis motor formula-1 motociclismo ciclismo sport"),
+    ("Economía", "economia mercados empresas dinero finanzas vivienda bolsa trabajo emprendedores"),
+    ("Ciencia y tecnología", "ciencia tecnologia tecnologias medio-ambiente medioambiente clima espacio internet"),
+    ("Cultura", "cultura cine musica libros television series gente famosos ocio celebrities estilo"),
+    ("Sociedad", "sociedad sucesos educacion salud sanidad igualdad tribunales justicia"),
+    ("Internacional", "internacional mundo america-latina latinoamerica america europa eeuu estados-unidos oriente-proximo asia africa world"),
+    ("España", "espana nacional politica andalucia madrid catalunya cataluna comunidad-valenciana galicia pais-vasco euskadi castilla aragon"),
+]
+SECCIONES_PALABRAS = {
+    "Deportes": "futbol liga champions gol partido entrenador madrid barca atletico tenis nadal alcaraz baloncesto nba formula alonso sainz mundial seleccion jugador",
+    "Economía": "economia ibex bolsa inflacion ipc pib paro empleo salario impuesto banco bce euribor hipoteca empresa empresas aranceles mercado petroleo",
+    "Ciencia y tecnología": "ciencia cientifico investigacion inteligencia artificial tecnologia nasa espacio satelite clima climatico estudio apple google microsoft",
+    "Cultura": "cine pelicula serie musica concierto libro novela premio museo exposicion actor actriz cantante festival",
+    "Sociedad": "sanidad hospital salud educacion colegio universidad sucesos detenido policia guardia civil juez tribunal violencia accidente tiempo aemet lluvia",
+    "Internacional": "trump putin ucrania rusia gaza israel china eeuu washington bruselas francia alemania mexico venezuela argentina iran otan onu",
+    "España": "gobierno congreso senado psoe vox sumar podemos feijoo sanchez abascal moncloa ministro ministra generalitat junta",
+}
+SECCIONES_PALABRAS = {k: set(raiz(w) for w in v.split()) for k, v in SECCIONES_PALABRAS.items()}
+
+
+def seccion_de(piezas, fichas_todas):
+    votos = {}
+    for p in piezas:
+        ruta = sin_acentos(p["enlace"].lower().split("//", 1)[-1].split("/", 1)[-1])
+        trozos = set(re.split(r"[/_.?=&]", ruta)) | set(p["cats"])
+        for sec, claves in SECCIONES_URL:
+            if trozos & set(claves.split()):
+                votos[sec] = votos.get(sec, 0) + 3
+                break
+    for sec, claves in SECCIONES_PALABRAS.items():
+        n = len(fichas_todas & claves)
+        if n:
+            votos[sec] = votos.get(sec, 0) + n
+    if not votos:
+        return "General"
+    return max(votos.items(), key=lambda kv: kv[1])[0]
+
+
+# ---------------------------------------------------------------- agrupación
+
+def vectorizar(piezas):
+    df = {}
+    for p in piezas:
+        ft = fichas(p["titulo"])
+        fd = fichas(p["desc"])[:45]
+        p["_ft"] = set(ft)
+        tf = {}
+        for w in ft:
+            tf[w] = tf.get(w, 0) + 2.0
+        for w in fd:
+            tf[w] = tf.get(w, 0) + 1.0
+        p["_tf"] = tf
+        for w in tf:
+            df[w] = df.get(w, 0) + 1
+    n = len(piezas) or 1
+    for p in piezas:
+        v = {w: c * math.log(1 + n / df[w]) for w, c in p["_tf"].items() if df[w] <= max(6, n * 0.15)}
+        norma = math.sqrt(sum(x * x for x in v.values())) or 1.0
+        p["_v"] = {w: x / norma for w, x in v.items()}
+
+
+def coseno(a, b, norma_b):
+    if len(a) > len(b):
+        a, b = b, a
+    return sum(x * b.get(w, 0.0) for w, x in a.items()) / (norma_b or 1.0)
+
+
+def agrupar(piezas):
+    piezas.sort(key=lambda p: p["fecha"], reverse=True)
+    grupos = []
+    indice = {}  # palabra -> grupos que la contienen (para no comparar con todos)
+    for p in piezas:
+        candidatos = set()
+        for w in p["_ft"]:
+            candidatos.update(indice.get(w, ()))
+        mejor, mejor_sim = None, 0.0
+        for gi in candidatos:
+            g = grupos[gi]
+            if abs((g["min"] - p["fecha"]).total_seconds()) > MAX_SEPARACION_H * 3600:
+                continue
+            if len(p["_ft"] & g["ft"]) < 2:
+                continue
+            sim = coseno(p["_v"], g["suma"], g["norma"])
+            if sim > mejor_sim:
+                mejor, mejor_sim = gi, sim
+        if mejor is not None and mejor_sim >= UMBRAL_SIMILITUD:
+            g = grupos[mejor]
+        else:
+            g = {"piezas": [], "suma": {}, "norma": 0.0, "ft": set(), "min": p["fecha"]}
+            grupos.append(g)
+            mejor = len(grupos) - 1
+        g["piezas"].append(p)
+        g["min"] = min(g["min"], p["fecha"])
+        for w, x in p["_v"].items():
+            g["suma"][w] = g["suma"].get(w, 0.0) + x
+        g["norma"] = math.sqrt(sum(x * x for x in g["suma"].values()))
+        g["ft"] |= p["_ft"]
+        for w in p["_ft"]:
+            indice.setdefault(w, set()).add(mejor)
+    return grupos
+
+
+LADO = {"izquierda": "izquierda", "centro-izquierda": "izquierda", "centro": "centro",
+        "centro-derecha": "derecha", "derecha": "derecha", "internacional": "internacional"}
+
+
+def construir_noticia(g, fuentes, ahora):
+    piezas = g["piezas"]
+    ids = []
+    for p in sorted(piezas, key=lambda p: p["fecha"]):
+        if p["fuente"] not in ids:
+            ids.append(p["fuente"])
+    n = len(ids)
+    lados = {LADO[fuentes[i]["orientacion"]] for i in ids}
+    if n >= 3:
+        nivel = "contrastada"
+    elif n == 2:
+        nivel = "confirmada"
+    else:
+        nivel = "unica"
+
+    # Titular: preferimos agencias y medios públicos (más neutros); si no, la pieza más representativa.
+    def representatividad(p):
+        return coseno(p["_v"], g["suma"], g["norma"])
+    neutras = [p for p in piezas if fuentes[p["fuente"]]["tipo"] in ("agencia", "publico")]
+    principal = max(neutras or piezas, key=representatividad)
+    resumen = principal["desc"] or max((p["desc"] for p in piezas), key=len, default="")
+    imagen = principal["imagen"] or next((p["imagen"] for p in piezas if p["imagen"]), "")
+
+    todas = set()
+    for p in piezas:
+        todas |= set(p["_tf"])
+    ultima = max(p["fecha"] for p in piezas)
+    edad_h = max(0.0, (ahora - ultima).total_seconds() / 3600)
+    peso = n + 0.5 * max(0, len(lados) - 1)
+    puntuacion = peso * (0.5 ** (edad_h / 10))
+
+    cobertura = []
+    por_fuente = {}
+    for p in sorted(piezas, key=lambda p: p["fecha"], reverse=True):
+        por_fuente.setdefault(p["fuente"], []).append(p)
+    for fid in ids:
+        for p in por_fuente[fid][:2]:
+            cobertura.append({"fuente": fid, "titulo": p["titulo"], "enlace": p["enlace"],
+                              "fecha": p["fecha"].isoformat()})
+    return {
+        "id": hashlib.sha1(sorted(p["enlace"] for p in piezas)[0].encode()).hexdigest()[:12],
+        "titulo": principal["titulo"],
+        "resumen": resumen,
+        "imagen": imagen if imagen.startswith("https://") else "",
+        "seccion": seccion_de(piezas, todas),
+        "nivel": nivel,
+        "n_fuentes": n,
+        "lados": sorted(lados),
+        "primera": min(p["fecha"] for p in piezas).isoformat(),
+        "ultima": ultima.isoformat(),
+        "puntuacion": round(puntuacion, 4),
+        "cobertura": cobertura,
+    }
+
+
+# ---------------------------------------------------------------- principal
+
+def main():
+    carpeta_local = None
+    if "--local" in sys.argv:
+        carpeta_local = sys.argv[sys.argv.index("--local") + 1]
+    with open(os.path.join(RAIZ, "fuentes.json"), encoding="utf-8") as fh:
+        lista = json.load(fh)["fuentes"]
+    fuentes = {f["id"]: f for f in lista}
+
+    ahora = datetime.now(timezone.utc)
+    limite = ahora - timedelta(hours=VENTANA_HORAS)
+    piezas, estado = [], []
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        for fuente, ps, errores in ex.map(lambda f: leer_fuente(f, carpeta_local), lista):
+            validas = []
+            for p in ps:
+                if p["fecha"] is None:
+                    p["fecha"] = ahora  # sin fecha: la tratamos como recién publicada
+                if p["fecha"] > ahora + timedelta(hours=1):
+                    p["fecha"] = ahora
+                if p["fecha"] >= limite:
+                    validas.append(p)
+            piezas.extend(validas)
+            estado.append({"id": fuente["id"], "nombre": fuente["nombre"], "tipo": fuente["tipo"],
+                           "orientacion": fuente["orientacion"], "piezas": len(validas),
+                           "ok": bool(validas)})
+            marca = "OK " if validas else "-- "
+            print(f"{marca}{fuente['nombre']}: {len(validas)} piezas" + (f"  ({'; '.join(errores)})" if errores else ""))
+
+    if not piezas:
+        print("No se pudo leer ninguna fuente; se mantiene la edición anterior.")
+        sys.exit(1)
+
+    vectorizar(piezas)
+    grupos = agrupar(piezas)
+    noticias = [construir_noticia(g, fuentes, ahora) for g in grupos]
+    noticias.sort(key=lambda n: n["puntuacion"], reverse=True)
+    noticias = noticias[:MAX_NOTICIAS]
+
+    resultado = {
+        "generado": ahora.isoformat(),
+        "ventana_horas": VENTANA_HORAS,
+        "fuentes": estado,
+        "noticias": noticias,
+    }
+    os.makedirs(os.path.dirname(SALIDA), exist_ok=True)
+    with open(SALIDA, "w", encoding="utf-8") as fh:
+        json.dump(resultado, fh, ensure_ascii=False, separators=(",", ":"))
+    niveles = {k: sum(1 for n in noticias if n["nivel"] == k) for k in ("contrastada", "confirmada", "unica")}
+    print(f"{len(piezas)} piezas -> {len(noticias)} noticias {niveles}")
+
+
+if __name__ == "__main__":
+    main()
