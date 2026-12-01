@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pruebas — Quijada, Quesada o Quejana</title>
+  <link rel="stylesheet" href="css/estilos.css">
+  <style>
+    #informe { white-space: pre-wrap; font: 14px/1.5 Consolas, monospace; padding: 1rem; }
+    #informe[data-estado="ok"] { border-left: 6px solid #3f5f3c; }
+    #informe[data-estado="fallo"] { border-left: 6px solid #8f3420; }
+  </style>
+</head>
+<body>
+  <h1 style="padding: 0 1rem">Pruebas automáticas</h1>
+  <pre id="informe">Ejecutando…</pre>
+  <!-- Aquí se monta el juego de verdad para probar la interfaz con el teclado -->
+  <div id="banco"></div>
+
+  <script src="js/motor/nucleo.js"></script>
+  <script src="js/i18n/es.js"></script>
+  <script src="js/datos/es/voces.js"></script>
+  <script src="js/datos/es/ideas.js"></script>
+  <script src="js/datos/es/escena-01-aposento.js"></script>
+  <script src="js/motor/estado.js"></script>
+  <script src="js/motor/condiciones.js"></script>
+  <script src="js/motor/tiradas.js"></script>
+  <script src="js/motor/biblioteca.js"></script>
+  <script src="js/motor/motor.js"></script>
+  <script src="js/motor/guardado.js"></script>
+  <script src="js/interfaz/vinetas.js"></script>
+  <script src="js/interfaz/ajustes.js"></script>
+  <script src="js/interfaz/interfaz.js"></script>
+  <script src="js/pruebas/pruebas.js"></script>
+</body>
+</html>

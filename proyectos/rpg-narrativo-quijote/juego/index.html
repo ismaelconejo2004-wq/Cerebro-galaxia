@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quijada, Quesada o Quejana</title>
+  <meta name="description" content="Juego de rol narrativo sobre Don Quijote: voces interiores, cartas y una pared recién encalada.">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <div id="app" aria-live="off">
+    <noscript>Este juego necesita JavaScript activado.</noscript>
+  </div>
+
+  <!-- El orden importa: núcleo → textos → datos → motor → interfaz → arranque -->
+  <script src="js/motor/nucleo.js"></script>
+  <script src="js/i18n/es.js"></script>
+  <script src="js/datos/es/voces.js"></script>
+  <script src="js/datos/es/ideas.js"></script>
+  <script src="js/datos/es/escena-01-aposento.js"></script>
+  <script src="js/motor/estado.js"></script>
+  <script src="js/motor/condiciones.js"></script>
+  <script src="js/motor/tiradas.js"></script>
+  <script src="js/motor/biblioteca.js"></script>
+  <script src="js/motor/motor.js"></script>
+  <script src="js/motor/guardado.js"></script>
+  <script src="js/interfaz/vinetas.js"></script>
+  <script src="js/interfaz/ajustes.js"></script>
+  <script src="js/interfaz/interfaz.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

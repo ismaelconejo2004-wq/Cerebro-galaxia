@@ -9,7 +9,7 @@ fecha: 2026-12-01
 **Por qué importa:**
 
 ## 🔗 Relacionado
-- Proyecto: [[proyecto-dq]]
+- Proyecto: [[proyecto-dq]] · [[rpg-narrativo-quijote]] (versión narrativa, sin combate)
 - Otras ideas: [[periodico-virtual-imparcial]] · [[juego-moda-munecas]]
 
 ---
