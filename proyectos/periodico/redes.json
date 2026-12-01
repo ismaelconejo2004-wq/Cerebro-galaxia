@@ -1,0 +1,15 @@
+{
+  "_nota": "Apartado 'Redes' del periódico: publicaciones recientes de redes sociales con estas etiquetas (hashtags). Bluesky es gratis y se consulta en cada actualización. X (Twitter) cobra por cada publicación leída (unos 0,005 $): solo se usa si existe el secreto X_BEARER_TOKEN en GitHub, y se consulta cada 'cada_horas' horas leyendo como mucho 'max_por_consulta' publicaciones (con 3 h y 10, unos 12 $ al mes como máximo).",
+  "hashtags": ["noticias", "actualidad", "ÚltimaHora", "UltimaHora"],
+  "idioma": "es",
+  "guardar_horas": 48,
+  "max_mostradas": 40,
+  "bluesky": {
+    "por_etiqueta": 50,
+    "max_por_cuenta": 3
+  },
+  "x": {
+    "cada_horas": 3,
+    "max_por_consulta": 10
+  }
+}

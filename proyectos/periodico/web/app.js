@@ -24,7 +24,8 @@
     estado.solo = !!g.solo;
   } catch (e) {}
   if (estado.vista === "Última hora") { estado.vista = "Portada"; estado.orden = "recientes"; }
-  if (!VISTAS_NOTICIAS[estado.vista] && estado.vista !== "Mi zona" && estado.vista !== "Medios" && estado.vista !== "En X") estado.vista = "Portada";
+  if (estado.vista === "En X") estado.vista = "Redes";
+  if (!VISTAS_NOTICIAS[estado.vista] && estado.vista !== "Mi zona" && estado.vista !== "Medios" && estado.vista !== "Redes") estado.vista = "Portada";
   function guardarPrefs() { try { localStorage.setItem("periodico-prefs", JSON.stringify(estado)); } catch (e) {} }
 
   var hoy = new Date().toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
@@ -168,7 +169,7 @@
     $("vista-noticias").hidden = !esNoticias;
     $("vista-zona").hidden = estado.vista !== "Mi zona";
     $("vista-medios").hidden = estado.vista !== "Medios";
-    $("vista-x").hidden = estado.vista !== "En X";
+    $("vista-x").hidden = estado.vista !== "Redes";
     $("barra-secciones").hidden = !esNoticias;
     if (esNoticias) {
       $("vista-titulo").textContent = TITULOS[estado.vista][0];
@@ -588,14 +589,20 @@
     b.addEventListener("click", function () { cambiarModo(b.dataset.modo); });
   });
 
-  // ---------------------------------------------------------------- en X (publicaciones sin contrastar)
-  var datosX = null, cargandoX = null;
+  // ---------------------------------------------------------------- redes sociales (publicaciones sin contrastar)
+  var REDES = { bluesky: "Bluesky", x: "X" };
+  var datosX = null, cargandoX = null;  // { bluesky: {...} | null, x: {...} | null }
   function cargarX(forzar) {
     if (cargandoX && !forzar) return cargandoX;
-    cargandoX = fetch("datos/x.json?t=" + Date.now(), { cache: "no-store" })
-      .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
-      .then(function (d) { datosX = d; pintarX(); })
-      .catch(function () { cargandoX = null; if (!datosX) pintarX(true); });
+    function pedir(nombre) {
+      return fetch("datos/" + nombre + ".json?t=" + Date.now(), { cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+        .catch(function () { return null; });
+    }
+    cargandoX = Promise.all([pedir("bluesky"), pedir("x")]).then(function (r) {
+      if (!r[0] && !r[1]) { cargandoX = null; if (!datosX) pintarX(true); return; }
+      datosX = { bluesky: r[0], x: r[1] }; pintarX();
+    });
     return cargandoX;
   }
   function dominio(u) { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return u; } }
@@ -618,7 +625,7 @@
     }
     // Cita de la fuente: siempre quién lo publica y dónde, con enlace a la publicación original
     var fuente = el("p", "post-x-fuente");
-    fuente.appendChild(document.createTextNode("Fuente: X · " + p.autor + " (@" + p.usuario + ") · " + horaLocal(p.fecha) + " · "));
+    fuente.appendChild(document.createTextNode("Fuente: " + (REDES[p.red] || "X") + " · " + p.autor + " (@" + p.usuario + ") · " + horaLocal(p.fecha) + " · "));
     var original = enlaceSeguro(p.enlace);
     if (original) fuente.appendChild(enlaceExterno(null, "Ver publicación original", original));
     art.appendChild(fuente);
@@ -631,18 +638,26 @@
   function pintarX(fallo) {
     var cont = $("x-lista");
     if (!datosX) {
-      if (fallo) { cont.textContent = ""; vacio(cont, "Sin conexión", "No se han podido cargar las publicaciones de X. Prueba de nuevo en un momento."); }
+      if (fallo) { cont.textContent = ""; vacio(cont, "Sin conexión", "No se han podido cargar las publicaciones de las redes. Prueba de nuevo en un momento."); }
       else esqueleto(cont, 3);
       return;
     }
+    var activas = Object.keys(REDES).filter(function (k) { return datosX[k] && datosX[k].activo; });
     var tags = [], vistosTag = {};  // #ÚltimaHora y #UltimaHora se muestran una sola vez
-    (datosX.hashtags || []).forEach(function (t) { var k = sinAcentos(t); if (!vistosTag[k]) { vistosTag[k] = 1; tags.push("#" + t); } });
-    $("x-sub").textContent = "Lo que se está publicando en X (antes Twitter)" + (tags.length ? " con " + tags.join(", ") : "") + ".";
+    activas.forEach(function (k) {
+      (datosX[k].hashtags || []).forEach(function (t) { var c = sinAcentos(t); if (!vistosTag[c]) { vistosTag[c] = 1; tags.push("#" + t); } });
+    });
+    var nombres = activas.map(function (k) { return REDES[k] === "X" ? "X (antes Twitter)" : REDES[k]; });
+    $("x-sub").textContent = "Lo que se está publicando en " + (nombres.length ? nombres.join(" y ") : "redes sociales") +
+      (tags.length ? " con " + tags.join(", ") : "") + ".";
     cont.textContent = "";
-    if (!datosX.activo) return vacio(cont, "Todavía sin conectar", "Este apartado empezará a mostrar publicaciones de X en cuanto el periódico tenga acceso a X.");
-    var pubs = (datosX.publicaciones || []).slice().sort(function (a, b) { return new Date(b.fecha) - new Date(a.fecha); });
+    if (!activas.length) return vacio(cont, "Todavía sin datos", "Las publicaciones de las redes aparecerán en la próxima actualización del periódico.");
+    var pubs = [];
+    activas.forEach(function (k) { (datosX[k].publicaciones || []).forEach(function (p) { if (!p.red) p.red = k; pubs.push(p); }); });
+    pubs.sort(function (a, b) { return new Date(b.fecha) - new Date(a.fecha); });
     if (!pubs.length) return vacio(cont, "Nada por aquí", "No hay publicaciones recientes con esas etiquetas.");
-    var titulo = "Últimas 24 horas" + (datosX.consultado ? " · consultado " + haceCuanto(datosX.consultado) : "");
+    var consultas = activas.map(function (k) { return datosX[k].consultado; }).filter(Boolean).sort();
+    var titulo = "Últimas 48 horas" + (consultas.length ? " · consultado " + haceCuanto(consultas[consultas.length - 1]) : "");
     cont.appendChild(el("h2", "titulo-bloque", titulo));
     pubs.forEach(function (p) { cont.appendChild(crearPublicacionX(p)); });
   }
@@ -662,7 +677,7 @@
     var btn = $("recargar");
     btn.classList.add("girando");
     if (manual && estado.vista === "Mi zona") { cargandoLocal = null; cargarLocal(); }
-    if (manual && estado.vista === "En X") cargarX(true);
+    if (manual && estado.vista === "Redes") cargarX(true);
     var inicio = Date.now(), generadoAntes = datos ? datos.generado : null;
     if (manual && "serviceWorker" in navigator) {  // también busca una versión nueva de la propia app
       navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.update(); }).catch(function () {});
@@ -681,7 +696,7 @@
         if (d.generado === datos.generado) { pintarEstado(); return; }
         avisar(d); cargarIndiceArchivo();
         cargandoLocal = null; if (estado.vista === "Mi zona") cargarLocal();
-        cargandoX = null; if (estado.vista === "En X") cargarX();
+        cargandoX = null; if (estado.vista === "Redes") cargarX();
         if (window.scrollY < 80 && !hayAbiertas()) aplicar(d);
         else { pendiente = d; $("aviso-nuevas").hidden = false; }
       })
@@ -710,7 +725,7 @@
     pintarPestanas();
     if (VISTAS_NOTICIAS[vista]) pintarNoticias();
     if (vista === "Mi zona") { pintarZona(); cargarLocal(); }
-    if (vista === "En X") { pintarX(); cargarX(); }
+    if (vista === "Redes") { pintarX(); cargarX(); }
     window.scrollTo({ top: 0 });
   }
 
@@ -746,7 +761,7 @@
   pintarPestanas();
   pintarNoticias();
   if (estado.vista === "Mi zona") { pintarZona(); cargarLocal(); }
-  if (estado.vista === "En X") { pintarX(); cargarX(); }
+  if (estado.vista === "Redes") { pintarX(); cargarX(); }
   cargar(false).then(function () {
     // enlace directo a una noticia (por ejemplo, desde un aviso): se abre y se muestra
     var m = /^#n-([0-9a-f]+)$/.exec(location.hash);

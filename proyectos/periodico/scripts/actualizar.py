@@ -6,7 +6,8 @@
 3. Marca cada noticia según cuántos medios independientes la cuentan y de qué signo son.
 4. Escribe web/datos/noticias.json, que es lo que muestra la app.
 5. Busca noticias de cada pueblo o ciudad de localidades.json y escribe web/datos/local.json.
-6. Lee publicaciones de X con los hashtags de x.json y escribe web/datos/x.json.
+6. Lee publicaciones de Bluesky y X con las etiquetas de redes.json y escribe
+   web/datos/bluesky.json y web/datos/x.json.
 
 Solo usa la biblioteca estándar de Python, sin instalar nada.
 Uso:  python3 actualizar.py                 (descarga de internet)
@@ -862,24 +863,122 @@ def actualizar_archivo(noticias, ahora):
     print(f"Archivo: {len(dias)} días guardados; hoy {len(unicas)} noticias")
 
 
-# ---------------------------------------------------------------- apartado "En X" (Twitter)
+# ---------------------------------------------------------------- apartado "Redes" (Bluesky y X)
 #
-# Lee publicaciones recientes de X con ciertos hashtags (x.json) usando la API oficial de X.
-# Cada publicación leída se paga, así que solo se consulta cada pocas horas; entre consultas se
-# vuelve a publicar lo que ya había (se descarga de la propia web, igual que el archivo).
-# Sin el secreto X_BEARER_TOKEN, el apartado muestra que aún no está conectado.
+# Lee publicaciones recientes con ciertas etiquetas (redes.json):
+#  - Bluesky: gratis y sin cuenta; se consulta en cada actualización.
+#  - X (Twitter): de pago. Solo con el secreto X_BEARER_TOKEN, y solo cada pocas horas; entre
+#    consultas se vuelve a publicar lo que ya había (se descarga de la propia web, igual que el archivo).
 
 URL_X_BUSQUEDA = "https://api.x.com/2/tweets/search/recent"
+URL_BSKY_BUSQUEDA = "https://api.bsky.app/xrpc/app.bsky.feed.searchPosts"
 
 
-def _bajar_x_previo():
+def _leer_redes_conf():
+    with open(os.path.join(RAIZ, "redes.json"), encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def _bajar_previo(nombre):
     try:
-        url = URL_PUBLICA + "datos/x.json?t=" + str(int(time.time()))
+        url = URL_PUBLICA + "datos/" + nombre + "?t=" + str(int(time.time()))
         req = urllib.request.Request(url, headers={"User-Agent": AGENTE, "Cache-Control": "no-cache"})
         with urllib.request.urlopen(req, timeout=20) as r:
             return json.loads(r.read().decode("utf-8"))
     except Exception:
         return None
+
+
+def _limpiar_publicaciones(pubs, conf, ahora):
+    """Quita las viejas, ordena de más nueva a más antigua y recorta."""
+    limite = ahora - timedelta(hours=conf.get("guardar_horas", 48))
+    pubs = [p for p in pubs if (leer_fecha(p.get("fecha")) or ahora) >= limite]
+    pubs.sort(key=lambda p: leer_fecha(p.get("fecha")) or ahora, reverse=True)
+    return pubs[:conf.get("max_mostradas", 40)]
+
+
+def _publicacion_bsky(p):
+    autor = p.get("author") or {}
+    rec = p.get("record") or {}
+    handle = autor.get("handle", "")
+    uri = p.get("uri", "")
+    clave = uri.rsplit("/", 1)[-1]
+    if not handle or not clave or "app.bsky.feed.post" not in uri:
+        return None
+    if p.get("labels") or autor.get("labels"):  # contenido marcado (adulto, engañoso...): fuera
+        return None
+    texto = re.sub(r"\s+", " ", rec.get("text", "")).strip()
+    hashtags, enlaces = [], []
+    for f in rec.get("facets") or []:
+        for x in f.get("features") or []:
+            if x.get("tag"):
+                hashtags.append(x["tag"])
+            elif str(x.get("uri", "")).startswith("https://"):
+                enlaces.append(x["uri"])
+    emb = rec.get("embed") or {}
+    externo = (emb.get("external") or (emb.get("media") or {}).get("external") or {}).get("uri", "")
+    if externo.startswith("https://"):
+        enlaces.insert(0, externo)
+    enlaces = [e for i, e in enumerate(enlaces) if e not in enlaces[:i] and "bsky.app/" not in e]
+    if not texto or len(hashtags) > 5:  # muchas etiquetas suele ser publicidad o spam
+        return None
+    return {
+        "red": "bluesky",
+        "id": clave,
+        "texto": texto,
+        "autor": autor.get("displayName") or handle,
+        "usuario": handle,
+        "fecha": rec.get("createdAt") or p.get("indexedAt", ""),
+        "enlace": f"https://bsky.app/profile/{handle}/post/{clave}",
+        "enlaces": enlaces[:3],
+        "hashtags": hashtags,
+        "me_gusta": p.get("likeCount", 0),
+        "reposts": p.get("repostCount", 0) + p.get("quoteCount", 0),
+    }
+
+
+def actualizar_bluesky(ahora):
+    salida = os.path.join(RAIZ, "web", "datos", "bluesky.json")
+    os.makedirs(os.path.dirname(salida), exist_ok=True)
+    conf = _leer_redes_conf()
+    cb = conf.get("bluesky", {})
+    pubs, fallos = {}, 0
+    for tag in conf.get("hashtags", []):
+        params = {"q": "#" + tag.lstrip("#"), "sort": "latest", "limit": str(min(100, cb.get("por_etiqueta", 50)))}
+        if conf.get("idioma"):
+            params["lang"] = conf["idioma"]
+        try:
+            req = urllib.request.Request(URL_BSKY_BUSQUEDA + "?" + urllib.parse.urlencode(params),
+                                         headers={"User-Agent": AGENTE, "Accept": "application/json"})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                d = json.loads(r.read().decode("utf-8"))
+        except Exception as e:
+            fallos += 1
+            print(f"Bluesky: fallo con #{tag}: {e}")
+            continue
+        for p in d.get("posts", []):
+            x = _publicacion_bsky(p)
+            if x:
+                pubs[x["enlace"]] = x
+    if fallos == len(conf.get("hashtags", [])):
+        # Bluesky no responde: se vuelve a publicar lo de la edición anterior
+        previo = _bajar_previo("bluesky.json") or {"activo": True, "publicaciones": []}
+        with open(salida, "w", encoding="utf-8") as fh:
+            json.dump(previo, fh, ensure_ascii=False, separators=(",", ":"))
+        return print("Bluesky: sin respuesta; se mantiene la edición anterior")
+    # que ninguna cuenta acapare el apartado
+    lista = sorted(pubs.values(), key=lambda p: leer_fecha(p["fecha"]) or ahora, reverse=True)
+    por_cuenta, elegidas = {}, []
+    for p in lista:
+        n = por_cuenta.get(p["usuario"], 0)
+        if n < cb.get("max_por_cuenta", 3):
+            por_cuenta[p["usuario"]] = n + 1
+            elegidas.append(p)
+    resultado = {"activo": True, "hashtags": conf.get("hashtags", []), "consultado": ahora.isoformat(),
+                 "publicaciones": _limpiar_publicaciones(elegidas, conf, ahora)}
+    with open(salida, "w", encoding="utf-8") as fh:
+        json.dump(resultado, fh, ensure_ascii=False, separators=(",", ":"))
+    print(f"Bluesky: {len(resultado['publicaciones'])} publicaciones")
 
 
 def _consulta_x(conf):
@@ -911,6 +1010,7 @@ def _publicacion_x(p, usuarios):
         return None
     m = p.get("public_metrics") or {}
     return {
+        "red": "x",
         "id": p["id"],
         "texto": texto,
         "autor": u.get("name", usuario),
@@ -928,22 +1028,19 @@ def _publicacion_x(p, usuarios):
 def actualizar_x(ahora):
     salida = os.path.join(RAIZ, "web", "datos", "x.json")
     os.makedirs(os.path.dirname(salida), exist_ok=True)
-    with open(os.path.join(RAIZ, "x.json"), encoding="utf-8") as fh:
-        conf = json.load(fh)
-    previo = _bajar_x_previo() or {}
+    conf = _leer_redes_conf()
+    cx = conf.get("x", {})
+    previo = _bajar_previo("x.json") or {}
     resultado = {
         "activo": False,
         "hashtags": conf.get("hashtags", []),
         "consultado": previo.get("consultado", ""),
-        "publicaciones": previo.get("publicaciones", []),
+        "publicaciones": [dict(p, red="x") for p in previo.get("publicaciones", [])],
     }
     token = os.environ.get("X_BEARER_TOKEN", "").strip()
 
     def guardar(mensaje):
-        limite = ahora - timedelta(hours=conf.get("guardar_horas", 24))
-        pubs = [p for p in resultado["publicaciones"] if (leer_fecha(p.get("fecha")) or ahora) >= limite]
-        pubs.sort(key=lambda p: p.get("fecha", ""), reverse=True)
-        resultado["publicaciones"] = pubs[:conf.get("max_mostradas", 40)]
+        resultado["publicaciones"] = _limpiar_publicaciones(resultado["publicaciones"], conf, ahora)
         with open(salida, "w", encoding="utf-8") as fh:
             json.dump(resultado, fh, ensure_ascii=False, separators=(",", ":"))
         print(f"X: {mensaje} ({len(resultado['publicaciones'])} publicaciones)")
@@ -953,12 +1050,12 @@ def actualizar_x(ahora):
         return guardar("sin conectar: falta el secreto X_BEARER_TOKEN")
     resultado["activo"] = True
     ultima = leer_fecha(previo.get("consultado"))
-    if ultima and ahora - ultima < timedelta(hours=conf.get("cada_horas", 3)) - timedelta(minutes=5):
+    if ultima and ahora - ultima < timedelta(hours=cx.get("cada_horas", 3)) - timedelta(minutes=5):
         return guardar("se reutiliza la consulta anterior para no gastar")
 
     params = {
         "query": _consulta_x(conf),
-        "max_results": str(min(100, max(10, int(conf.get("max_por_consulta", 10))))),
+        "max_results": str(min(100, max(10, int(cx.get("max_por_consulta", 10))))),
         "sort_order": "relevancy",
         "tweet.fields": "created_at,author_id,public_metrics,entities,lang",
         "expansions": "author_id",
@@ -1057,10 +1154,12 @@ def main():
             sys.exit(1)
         except Exception as e:  # un fallo del propio archivo no debe impedir publicar las noticias
             print("Archivo: error inesperado:", e)
-        try:
-            actualizar_x(ahora)
-        except Exception as e:  # el apartado de X es un extra: nunca debe impedir publicar
-            print("X: error inesperado:", e)
+        # el apartado de redes es un extra: nunca debe impedir publicar
+        for red, funcion in (("Bluesky", actualizar_bluesky), ("X", actualizar_x)):
+            try:
+                funcion(ahora)
+            except Exception as e:
+                print(f"{red}: error inesperado:", e)
     niveles = {k: sum(1 for n in noticias if n["nivel"] == k) for k in ("contrastada", "confirmada", "unica")}
     print(f"{len(piezas)} piezas -> {len(noticias)} noticias {niveles}")
     if "--informe" in sys.argv:  # para revisar a mano cómo se agrupan
