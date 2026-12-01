@@ -1,0 +1,295 @@
+{
+ "_nota": "Pueblos y ciudades de la pestaña 'Mi zona'. Para añadir uno, copia una línea y cambia el nombre. 'busqueda' es opcional: sirve para evitar confusiones con sitios del mismo nombre en otros países. 'oficial' es opcional: enlaces a la web y redes del ayuntamiento. 'destacada': true las muestra primero como accesos rápidos.",
+ "localidades": [
+  {
+   "nombre": "El Prat de Llobregat",
+   "region": "Barcelona",
+   "destacada": true,
+   "busqueda": "\"Prat de Llobregat\" OR \"El Prat\"",
+   "oficial": [
+    {
+     "etiqueta": "Web del Ayuntamiento",
+     "url": "https://www.elprat.cat/"
+    },
+    {
+     "etiqueta": "Instagram @ajelprat",
+     "url": "https://www.instagram.com/ajelprat/"
+    }
+   ]
+  },
+  {
+   "nombre": "Barcelona",
+   "region": "Cataluña",
+   "destacada": true,
+   "feeds": [
+    "https://ajuntament.barcelona.cat/premsa/feed/"
+   ],
+   "oficial": [
+    {
+     "etiqueta": "Web del Ayuntamiento",
+     "url": "https://ajuntament.barcelona.cat/"
+    },
+    {
+     "etiqueta": "Sala de prensa",
+     "url": "https://ajuntament.barcelona.cat/premsa/"
+    },
+    {
+     "etiqueta": "X @bcn_ajuntament",
+     "url": "https://x.com/bcn_ajuntament"
+    },
+    {
+     "etiqueta": "Instagram @barcelona_cat",
+     "url": "https://www.instagram.com/barcelona_cat/"
+    }
+   ]
+  },
+  {
+   "nombre": "Mataró",
+   "region": "Barcelona",
+   "destacada": true,
+   "busqueda": "\"Mataró\"",
+   "oficial": [
+    {
+     "etiqueta": "Web del Ayuntamiento",
+     "url": "https://www.mataro.cat/"
+    },
+    {
+     "etiqueta": "X @matarocat",
+     "url": "https://x.com/matarocat"
+    },
+    {
+     "etiqueta": "Redes oficiales",
+     "url": "https://www.mataro.cat/es/actualidad/redes-sociales"
+    }
+   ]
+  },
+  {
+   "nombre": "A Coruña",
+   "region": "Galicia"
+  },
+  {
+   "nombre": "Albacete",
+   "region": "Castilla-La Mancha"
+  },
+  {
+   "nombre": "Alicante",
+   "region": "Comunidad Valenciana"
+  },
+  {
+   "nombre": "Almería",
+   "region": "Andalucía"
+  },
+  {
+   "nombre": "Ávila",
+   "region": "Castilla y León"
+  },
+  {
+   "nombre": "Badajoz",
+   "region": "Extremadura"
+  },
+  {
+   "nombre": "Bilbao",
+   "region": "País Vasco"
+  },
+  {
+   "nombre": "Burgos",
+   "region": "Castilla y León"
+  },
+  {
+   "nombre": "Cáceres",
+   "region": "Extremadura"
+  },
+  {
+   "nombre": "Cádiz",
+   "region": "Andalucía"
+  },
+  {
+   "nombre": "Castellón de la Plana",
+   "region": "Comunidad Valenciana",
+   "busqueda": "\"Castellón\""
+  },
+  {
+   "nombre": "Ceuta",
+   "region": "Ceuta"
+  },
+  {
+   "nombre": "Ciudad Real",
+   "region": "Castilla-La Mancha"
+  },
+  {
+   "nombre": "Córdoba",
+   "region": "Andalucía",
+   "busqueda": "\"Córdoba\" -Argentina"
+  },
+  {
+   "nombre": "Cuenca",
+   "region": "Castilla-La Mancha"
+  },
+  {
+   "nombre": "Girona",
+   "region": "Cataluña",
+   "busqueda": "\"Girona\" OR Gerona"
+  },
+  {
+   "nombre": "Granada",
+   "region": "Andalucía",
+   "busqueda": "\"Granada\" -Nicaragua"
+  },
+  {
+   "nombre": "Guadalajara",
+   "region": "Castilla-La Mancha",
+   "busqueda": "\"Guadalajara\" -México -Jalisco"
+  },
+  {
+   "nombre": "Huelva",
+   "region": "Andalucía"
+  },
+  {
+   "nombre": "Huesca",
+   "region": "Aragón"
+  },
+  {
+   "nombre": "Jaén",
+   "region": "Andalucía"
+  },
+  {
+   "nombre": "Las Palmas de Gran Canaria",
+   "region": "Canarias",
+   "busqueda": "\"Las Palmas de Gran Canaria\""
+  },
+  {
+   "nombre": "León",
+   "region": "Castilla y León",
+   "busqueda": "\"León\" -México -Guanajuato -Nicaragua"
+  },
+  {
+   "nombre": "Lleida",
+   "region": "Cataluña",
+   "busqueda": "\"Lleida\" OR Lérida"
+  },
+  {
+   "nombre": "Logroño",
+   "region": "La Rioja"
+  },
+  {
+   "nombre": "Lugo",
+   "region": "Galicia"
+  },
+  {
+   "nombre": "Madrid",
+   "region": "Comunidad de Madrid"
+  },
+  {
+   "nombre": "Málaga",
+   "region": "Andalucía"
+  },
+  {
+   "nombre": "Melilla",
+   "region": "Melilla"
+  },
+  {
+   "nombre": "Mérida",
+   "region": "Extremadura",
+   "busqueda": "\"Mérida\" Extremadura OR Badajoz"
+  },
+  {
+   "nombre": "Murcia",
+   "region": "Región de Murcia"
+  },
+  {
+   "nombre": "Ourense",
+   "region": "Galicia",
+   "busqueda": "\"Ourense\" OR Orense"
+  },
+  {
+   "nombre": "Oviedo",
+   "region": "Asturias"
+  },
+  {
+   "nombre": "Palencia",
+   "region": "Castilla y León"
+  },
+  {
+   "nombre": "Palma",
+   "region": "Islas Baleares",
+   "busqueda": "\"Palma\" Mallorca"
+  },
+  {
+   "nombre": "Pamplona",
+   "region": "Navarra"
+  },
+  {
+   "nombre": "Pontevedra",
+   "region": "Galicia"
+  },
+  {
+   "nombre": "Salamanca",
+   "region": "Castilla y León"
+  },
+  {
+   "nombre": "San Sebastián",
+   "region": "País Vasco",
+   "busqueda": "\"San Sebastián\" OR Donostia"
+  },
+  {
+   "nombre": "Santa Cruz de Tenerife",
+   "region": "Canarias"
+  },
+  {
+   "nombre": "Santander",
+   "region": "Cantabria",
+   "busqueda": "\"Santander\" Cantabria"
+  },
+  {
+   "nombre": "Santiago de Compostela",
+   "region": "Galicia"
+  },
+  {
+   "nombre": "Segovia",
+   "region": "Castilla y León"
+  },
+  {
+   "nombre": "Sevilla",
+   "region": "Andalucía"
+  },
+  {
+   "nombre": "Soria",
+   "region": "Castilla y León"
+  },
+  {
+   "nombre": "Tarragona",
+   "region": "Cataluña"
+  },
+  {
+   "nombre": "Teruel",
+   "region": "Aragón"
+  },
+  {
+   "nombre": "Toledo",
+   "region": "Castilla-La Mancha",
+   "busqueda": "\"Toledo\" -Ohio"
+  },
+  {
+   "nombre": "Valencia",
+   "region": "Comunidad Valenciana",
+   "busqueda": "\"Valencia\" -Venezuela -Carabobo"
+  },
+  {
+   "nombre": "Valladolid",
+   "region": "Castilla y León"
+  },
+  {
+   "nombre": "Vitoria",
+   "region": "País Vasco",
+   "busqueda": "\"Vitoria\" OR Gasteiz"
+  },
+  {
+   "nombre": "Zamora",
+   "region": "Castilla y León"
+  },
+  {
+   "nombre": "Zaragoza",
+   "region": "Aragón"
+  }
+ ]
+}

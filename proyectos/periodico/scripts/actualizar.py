@@ -5,6 +5,7 @@
 2. Agrupa las piezas que cuentan el mismo hecho (aunque cada medio lo titule distinto).
 3. Marca cada noticia según cuántos medios independientes la cuentan y de qué signo son.
 4. Escribe web/datos/noticias.json, que es lo que muestra la app.
+5. Busca noticias de cada pueblo o ciudad de localidades.json y escribe web/datos/local.json.
 
 Solo usa la biblioteca estándar de Python, sin instalar nada.
 Uso:  python3 actualizar.py                 (descarga de internet)
@@ -18,6 +19,7 @@ import os
 import re
 import sys
 import unicodedata
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
@@ -416,6 +418,108 @@ def construir_noticia(g, fuentes, ahora):
     }
 
 
+# ---------------------------------------------------------------- noticias locales
+
+SALIDA_LOCAL = os.path.join(RAIZ, "web", "datos", "local.json")
+LOCAL_VENTANA_H = 72
+
+
+def url_google_news(consulta):
+    q = urllib.parse.quote(consulta + " when:3d")
+    return f"https://news.google.com/rss/search?q={q}&hl=es&gl=ES&ceid=ES:es"
+
+
+def parsear_google_news(datos):
+    """Google News da el medio en <source> y lo añade al final del titular ("Titular - Medio")."""
+    raiz_xml = ET.fromstring(datos)
+    piezas = []
+    for item in raiz_xml.iter("item"):
+        titulo = limpiar(item.findtext("title") or "")
+        fuente_el = item.find("source")
+        medio = limpiar(fuente_el.text if fuente_el is not None else "")
+        web_medio = fuente_el.get("url", "") if fuente_el is not None else ""
+        if medio and titulo.endswith(" - " + medio):
+            titulo = titulo[: -len(medio) - 3]
+        enlace = (item.findtext("link") or "").strip()
+        fecha = leer_fecha(item.findtext("pubDate"))
+        if titulo and enlace.startswith("https://") and fecha:
+            piezas.append({"titulo": titulo, "enlace": enlace, "desc": "", "fecha": fecha,
+                           "imagen": "", "cats": [], "fuente": medio or "Medio local",
+                           "web_medio": web_medio})
+    return piezas
+
+
+def noticias_de_localidad(loc, ahora):
+    consulta = loc.get("busqueda") or f'"{loc["nombre"]}"'
+    try:
+        piezas = parsear_google_news(descargar(url_google_news(consulta)))
+    except Exception as e:
+        return loc, [], str(e)
+    for url in loc.get("feeds", []):  # RSS oficial del ayuntamiento, si lo tiene
+        try:
+            for p in parsear_feed(descargar(url)):
+                p["fuente"] = "Ayuntamiento de " + loc["nombre"]
+                p["oficial"] = True
+                piezas.append(p)
+        except Exception:
+            pass
+    limite = ahora - timedelta(hours=LOCAL_VENTANA_H)
+    piezas = [p for p in piezas if p["fecha"] and p["fecha"] >= limite]
+    if not piezas:
+        return loc, [], None
+    vectorizar(piezas)
+    grupos = agrupar(piezas)
+    noticias = []
+    for g in grupos:
+        ps = sorted(g["piezas"], key=lambda p: p["fecha"])
+        medios = []
+        for p in ps:
+            if p["fuente"] not in medios:
+                medios.append(p["fuente"])
+        n = len(medios)
+        oficial = any(p.get("oficial") for p in ps)
+        ultima = max(p["fecha"] for p in ps)
+        edad_h = max(0.0, (ahora - ultima).total_seconds() / 3600)
+        principal = max(ps, key=lambda p: coseno(p["_v"], g["suma"], g["norma"]))
+        noticias.append({
+            "titulo": principal["titulo"],
+            "nivel": "oficial" if oficial else ("contrastada" if n >= 3 else "confirmada" if n == 2 else "unica"),
+            "n_fuentes": n,
+            "ultima": ultima.isoformat(),
+            "puntuacion": round(n * (0.5 ** (edad_h / 18)), 4),
+            "cobertura": [{"fuente": p["fuente"], "titulo": p["titulo"], "enlace": p["enlace"],
+                           "fecha": p["fecha"].isoformat()} for p in sorted(ps, key=lambda p: p["fecha"], reverse=True)[:5]],
+        })
+    noticias.sort(key=lambda n: n["puntuacion"], reverse=True)
+    return loc, noticias[:40], None
+
+
+def generar_local(ahora):
+    ruta = os.path.join(RAIZ, "localidades.json")
+    if not os.path.exists(ruta):
+        return
+    with open(ruta, encoding="utf-8") as fh:
+        locs = json.load(fh)["localidades"]
+    salida, fallos = [], []
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        for loc, noticias, error in ex.map(lambda l: noticias_de_localidad(l, ahora), locs):
+            if error:
+                fallos.append(f"{loc['nombre']} ({error})")
+            salida.append({"nombre": loc["nombre"], "region": loc.get("region", ""),
+                           "oficial": loc.get("oficial", []), "destacada": bool(loc.get("destacada")),
+                           "noticias": noticias})
+    if fallos and len(fallos) == len(locs):
+        print("Local: no se pudo leer ninguna localidad; se mantiene la edición anterior.", fallos[:3])
+        return
+    with open(SALIDA_LOCAL, "w", encoding="utf-8") as fh:
+        json.dump({"generado": ahora.isoformat(), "localidades": salida}, fh, ensure_ascii=False, separators=(",", ":"))
+    total = sum(len(l["noticias"]) for l in salida)
+    print(f"Local: {len(locs) - len(fallos)}/{len(locs)} localidades, {total} noticias" + (f"; fallos: {', '.join(fallos[:5])}" if fallos else ""))
+    if "--informe" in sys.argv:
+        for l in [l for l in salida if l["destacada"]] + salida[10:13]:
+            print(f"  {l['nombre']}: " + " | ".join(f"[{n['n_fuentes']}] {n['titulo'][:70]} ({n['cobertura'][0]['fuente']})" for n in l["noticias"][:4]))
+
+
 # ---------------------------------------------------------------- principal
 
 def main():
@@ -480,3 +584,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+    if "--local" not in sys.argv:
+        generar_local(datetime.now(timezone.utc))
