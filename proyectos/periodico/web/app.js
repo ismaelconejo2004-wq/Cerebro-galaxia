@@ -615,7 +615,11 @@
     cab.appendChild(el("span", "noticia-hora", haceCuanto(p.fecha)));
     art.appendChild(cab);
     art.appendChild(el("p", "post-x-texto", p.texto));
-    var externos = (p.enlaces || []).map(enlaceSeguro).filter(Boolean);
+    var vistosDom = {};  // un enlace por web: "ecijaweb.com · ecijaweb.com" no aporta nada
+    var externos = (p.enlaces || []).map(enlaceSeguro).filter(function (u) {
+      if (!u || vistosDom[dominio(u)]) return false;
+      vistosDom[dominio(u)] = 1; return true;
+    });
     if (externos.length) {
       var ext = el("p", "post-x-enlaces", "Enlace que comparte: ");
       externos.forEach(function (u, i) {

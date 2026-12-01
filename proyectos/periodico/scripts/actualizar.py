@@ -1050,6 +1050,10 @@ def _publicacion_bsky(p):
     if externo.startswith("https://"):
         enlaces.insert(0, externo)
     enlaces = [e for i, e in enumerate(enlaces) if e not in enlaces[:i] and "bsky.app/" not in e]
+    # Bluesky deja en el texto las direcciones web recortadas ("www.medio.com/secc..."): se quitan,
+    # porque los enlaces ya se muestran aparte con su nombre
+    texto = re.sub(r"(?:https?://|www\.)\S+|\b[\w-]+(?:\.[\w-]+)+/\S*", "", texto)
+    texto = re.sub(r"\s+([.,;:!?])", r"\1", re.sub(r"\s+", " ", texto)).strip(" |-–—")
     if not texto or len(hashtags) > 5:  # muchas etiquetas suele ser publicidad o spam
         return None
     return {
