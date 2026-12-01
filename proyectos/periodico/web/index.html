@@ -9,6 +9,14 @@
 if (/Android/i.test(navigator.userAgent)) {
   document.querySelector('meta[name="viewport"]').setAttribute("content", "width=device-width,initial-scale=1");
   document.documentElement.classList.add("android");
+  // Respaldo: si aun así la app ocupa toda la pantalla (llega hasta abajo del todo, donde están
+  // los botones del teléfono) y el móvil no dice cuánto miden, se deja un hueco de 48 px.
+  var medirHueco = function () {
+    var tapa = window.innerHeight >= screen.height - 30;
+    document.documentElement.classList.toggle("android-tapado", tapa);
+  };
+  medirHueco();
+  window.addEventListener("resize", medirHueco);
 }
 </script>
 <title>Diario Contrastado</title>
