@@ -26,9 +26,11 @@ prioridad: media
 | 2026-12-01 | Titular tomado de agencia o medio público si existe | Suelen ser los titulares más neutros |
 
 ## ✅ Próximos pasos
-- [ ] Dar a Claude permiso de escritura en GitHub para publicar la app
-- [ ] Revisar con noticias reales que la agrupación acierta y ajustarla
+- [x] Publicar la app (2026-12-01): https://ismaelconejo2004-wq.github.io/Cerebro-galaxia/
+- [x] Revisar con noticias reales que la agrupación acierta y ajustarla
 - [ ] Instalar la app en el móvil
+- [ ] Añadir más medios de izquierda/centro-izquierda para equilibrar (Público, El Periódico y CNN no dejan leer su RSS)
+- [ ] Mejorar la sección asignada a algunas noticias
 
 ## 📂 Dónde está
 - Código: `proyectos/periodico/` (lista de medios en `fuentes.json`)
