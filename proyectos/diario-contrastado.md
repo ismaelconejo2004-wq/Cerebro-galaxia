@@ -37,6 +37,7 @@ prioridad: media
 - [ ] Mejorar la sección asignada a algunas noticias
 - [x] Rediseño de la interfaz y pestaña Mi zona (2026-12-01)
 - [x] Rediseño negro y formal + actualización automática en cadena (2026-12-01)
+- [x] Botón "Actualizar ahora" con aviso claro y fotos para todas las noticias (2026-12-01)
 - [ ] Comprobar en un par de días que la web se actualiza sola sin saltos (mirar "Actualizado hace…" en la cabecera)
 
 ## 📂 Dónde está
