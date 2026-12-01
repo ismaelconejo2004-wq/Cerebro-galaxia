@@ -1,13 +1,14 @@
 ---
-fuente: Conocimiento previo del analista (no se aportó material de partida). Sin verificación web en esta sesión.
+fuente: Conocimiento previo del analista + verificación web el 2026-12-01 (Wikipedia, Metacritic, Can I Play That?, Steam News, PlayStation LifeStyle). No se aportó material de partida.
 fecha: 2026-12-01
 relevancia: alta
 ---
 # Análisis de Disco Elysium
 
 > [!warning] Sobre la fiabilidad
-> El encargo pedía distinguir lo verificado "en el material proporcionado", pero **no se aportó ningún material** (ni guion, ni capturas, ni reseñas). Todo lo que sigue sale de mi conocimiento del juego. Uso tres marcas:
-> - **[C]** dato que conozco con alta confianza (fechas, nombres, mecánicas básicas).
+> El encargo pedía distinguir lo verificado "en el material proporcionado", pero **no se aportó ningún material** (ni guion, ni capturas, ni reseñas). La base es mi conocimiento del juego; el 2026-12-01 contrasté en la web los datos factuales dudosos (ver "Fuentes verificadas" al final). Uso cuatro marcas:
+> - **[V]** verificado en una fuente web citada al final.
+> - **[C]** dato que conozco con alta confianza (fechas, nombres, mecánicas básicas) pero no he contrastado ahora.
 > - **[I]** inferencia, interpretación o juicio crítico mío.
 > - **[?]** no lo puedo comprobar ahora; tómalo con cautela y verifícalo antes de citarlo.
 >
@@ -26,13 +27,14 @@ relevancia: alta
 |---|---|---|
 | Desarrollador | ZA/UM (estudio estonio-británico) | [C] |
 | Editor | ZA/UM (autoedición) | [C] |
-| Diseño y guion principal | Robert Kurvitz; dirección de arte Aleksander Rostov; guion también de Helen Hindpere, Argo Tuulik y otros | [C] |
-| Música | British Sea Power (hoy "Sea Power") | [C] |
+| Diseño y guion principal | Equipo liderado por el novelista estonio Robert Kurvitz; productor ejecutivo Kaur Kender; dirección de arte Aleksander Rostov; guion también de Helen Hindpere, Argo Tuulik y otros | [V] Kurvitz/Kender · [C] resto |
+| Origen | Ambientación de un juego de rol de mesa de Kurvitz, ya explorada en su novela *Sacred and Terrible Air* (2013). Título provisional: *No Truce With The Furies* | [V] |
+| Música | British Sea Power (hoy "Sea Power") | [V] |
 | Motor | Unity | [C] |
-| Lanzamiento original | 15 de octubre de 2019, PC (Windows); macOS en 2020 | [C] / [?] fecha exacta de macOS |
-| The Final Cut | 30 de marzo de 2021: PC, PS4, PS5, Stadia. Xbox y Switch en octubre de 2021 | [C] |
+| Lanzamiento original | 15 de octubre de 2019, Windows; macOS el 27 de abril de 2020 | [V] |
+| The Final Cut | 30 de marzo de 2021: Windows, macOS, PS4, PS5, Stadia. Switch, Xbox One y Series X/S el 12 de octubre de 2021. Android el 5 de agosto de 2025 | [V] |
 | Género | RPG narrativo isométrico, sin combate táctico | [C] |
-| Clasificación | Adultos (lenguaje, drogas, violencia, temas sexuales) | [C] |
+| Clasificación | PEGI 18 / ESRB M. En marzo de 2021 Australia le negó inicialmente la clasificación a The Final Cut (de hecho, una prohibición) por su trato de las drogas | [V] PEGI/ESRB y negativa australiana · [C] que luego se revisó |
 
 **Diferencias entre versiones**
 - **Doblaje completo** en The Final Cut (todas las líneas en inglés), con Lenval Brown poniendo voz al narrador y a las 24 habilidades. En 2019 solo había voz en una parte de los diálogos. **[C]**
@@ -125,7 +127,7 @@ La mente dividida en voces **es** la amnesia; el gabinete **es** el proceso de f
 ---
 
 ## 5. Dirección de arte
-- **Estilo pictórico [C]**: fondos pintados con pincelada visible, como óleo expresionista (la crítica lo ha relacionado a menudo con pintores como Jenny Saville o con el impresionismo tardío **[?]**).
+- **Estilo pictórico [V/I]**: fondos pintados con pincelada visible, como óleo expresionista (Wikipedia lo describe como *painterly*). No he podido verificar qué pintores citan Rostov o la crítica como referencia, así que no doy nombres.
 - **Paleta [I]**: ocres, verdes sucios, azules fríos de puerto; acentos rojos y naranjas en neón y fuego. Es una paleta de decadencia y humedad.
 - **Composición e iluminación [I]**: cámara isométrica alta, que hace que el personaje se sienta pequeño; luz de amanecer y de farola usada para marcar el paso del tiempo.
 - **Retratos [C/I]**: pintados a mano, muy expresivos y deformados, casi de caricatura grotesca; cada uno cuenta una vida antes de que el personaje hable.
@@ -135,24 +137,31 @@ La mente dividida en voces **es** la amnesia; el gabinete **es** el proceso de f
 ---
 
 ## 6. Técnico y sonoro
-- **Rendimiento [C/I]**: en PC es un juego ligero; corre en equipos modestos. Requisitos aproximados (de memoria, **[?]**): procesador de gama media antigua, 8 GB de RAM y una gráfica básica.
+- **Rendimiento [V/I]**: en PC es un juego ligero. Un parche de mayo de 2020 rebajó mucho los requisitos mínimos: **Core 2 Duo y 2 GB de RAM** **[V]**. En Mac, al salir: macOS 10.13, i3, 4 GB, GPU compatible con Metal y 20 GB de disco **[V]**. En Switch hay quejas frecuentes de rendimiento **[C]** (tiempos de carga y caídas; no lo he medido).
 - **Diálogo [C]**: texto que se va añadiendo a la columna; se puede leer al ritmo propio. Con voz completa en The Final Cut, se puede saltar o dejar correr.
 - **Sonido [C/I]**: la banda sonora de British Sea Power es ambiental, melancólica, con piezas muy reconocibles; el silencio y el ruido de puerto pesan en las escenas íntimas.
 - **Doblaje [C/I]**: el narrador único de The Final Cut da unidad a las 24 voces internas; hay quien prefiere leer en silencio porque la voz impone un ritmo y una interpretación.
-- **Errores conocidos [C/?]**: The Final Cut salió en consolas con fallos importantes (cuelgues y algún bloqueo de misiones), corregidos con parches en las semanas siguientes. El detalle exacto de cada fallo y parche lo marco **[?]**.
+- **Errores conocidos [V]**: The Final Cut salió en PS4/PS5 con fallos serios; los parches 1.02–1.04 (abril de 2021) corrigieron errores de guardado y bloqueos en cinemáticas y casos límite. La lista completa de cada parche no la he revisado **[?]**.
 
 ## 7. UX y accesibilidad
 - **Objetivos [I]**: el diario de tareas es claro pero el orden recomendado no lo es; el reloj que avanza crea angustia en algunos jugadores aunque las consecuencias sean pequeñas.
 - **Curva de aprendizaje [I]**: empinada al principio (crear personaje con 24 habilidades sin saber qué hacen); se suaviza a las 3–4 horas.
-- **Accesibilidad [?]**: hay opciones de tamaño de texto y subtítulos tras actualizaciones, y la voz completa ayuda a quien tiene dificultades de lectura. **No puedo confirmar** si hay modo de alto contraste, remapeo completo o ayudas para daltonismo; conviene revisarlo en la versión actual.
+- **Accesibilidad [V]**:
+  - Al lanzar en consola (2021), *Can I Play That?* fue muy duro: el control de tamaño de texto solo tenía **tres tamaños, ninguno suficiente**; el modo "hardcore" no se explicaba; y los colores de los atributos (turquesa Intelecto, morado Psique, rosa Físico, amarillo Motricidad) no tienen leyenda.
+  - Después, una actualización en PC permitió **agrandar la fuente y la interfaz**, y en junio de 2022 llegaron **fuentes para dislexia** (OpenDyslexic en la mayoría de idiomas).
+  - La voz completa de The Final Cut ayuda a quien lee con dificultad **[I]**.
+  - **Sin confirmar [?]**: el estudio dijo en los foros de Steam que trabajaba en opciones de fotosensibilidad y daltonismo; no he comprobado si llegaron. Tampoco he comprobado si hay remapeo completo de controles.
 
 ## 8. Tono y voz [I]
 Tragicomedia existencial. Mezcla de novela negra, prosa poética, humor físico y ensayo político. Recursos: segunda persona, ironía dramática (las voces saben cosas que tú no), bathos (de lo sublime a lo ridículo en una línea), y la **personificación de facultades mentales** como personajes. Es coherente de principio a fin.
 
 ## 9. Recepción y valoración
-- **Crítica [C]**: aclamación casi unánime. En The Game Awards 2019 ganó a mejor narrativa, mejor juego independiente, mejor RPG y mejor debut independiente. Notas agregadas en torno a 90+ en PC **[?]** (cifra exacta sin verificar).
+- **Crítica [V]**: aclamación casi unánime.
+  - **Metacritic**: original en PC **91** (64 críticas, 98 % positivas); The Final Cut **97** en PC (12 críticas) y **89** en PS5 (30 críticas). Usuarios de PS5: 8,3.
+  - **Premios**: en The Game Awards 2019 se presentó a cuatro categorías y ganó las cuatro (narrativa, juego independiente, RPG y Fresh Indie Game), el que más ganó esa noche. También ganó narrativa y mejor debut en los Game Developers Choice Awards y narrativa en los BAFTA (nominado a mejor juego).
+  - Juego del año para *PC Gamer*, *Slant*, *USGamer* y *Zero Punctuation*; *Time* lo puso entre los 10 mejores de la década.
 - **Público [C/I]**: muy bien valorado; las críticas negativas suelen hablar de "demasiado texto" o de rendimiento en consola de The Final Cut.
-- **Contexto posterior [C]**: en 2022 varios de los creadores principales salieron de ZA/UM en medio de un conflicto público sobre la propiedad y la dirección del estudio.
+- **Contexto posterior [V]**: Kurvitz, Rostov, Hindpere y Martin Luiga salieron "involuntariamente" de ZA/UM a finales de 2021; Luiga lo hizo público en octubre de 2022. La secuela directa (nombre en clave *Y12*) se canceló a mediados de 2022. Kurvitz y Rostov fundaron Red Info en junio de 2022 para un sucesor espiritual, y en octubre de 2024 otros tres estudios con exmiembros de ZA/UM anunciaron proyectos parecidos.
 - **Influencia [I]**: reavivó el interés en RPG sin combate centrados en texto; juegos posteriores de diálogo con voces internas o habilidades personificadas se han presentado como herederos suyos. **[?]** No cito títulos concretos sin comprobar quién reconoce esa influencia.
 - **Coherencia global [I]**: es su mayor virtud. Arte, sonido, sistemas y escritura cuentan la misma historia: la de alguien reconstruyéndose entre ruinas.
 
@@ -180,12 +189,20 @@ Base estructural para [[rpg-narrativo-quijote]]: voces internas, tiradas con fal
 | Estructura y niveles | 8 | Barrio denso y bien encadenado; orientación floja para el jugador no lector |
 | Narrativa y guion | 10 | Trama policial sólida, temas adultos sin caricatura, prosa excepcional |
 | Dirección de arte | 9 | Identidad pictórica inconfundible; la cámara lejana resta detalle en ocasiones |
-| Técnico y sonoro | 7 | Música y doblaje sobresalientes; lanzamiento en consolas con fallos serios |
-| UX y accesibilidad | 6 | Curva de entrada dura; opciones de accesibilidad sin confirmar del todo |
+| Técnico y sonoro | 7 | Música y doblaje sobresalientes; requisitos muy bajos en PC; lanzamiento en PS4/PS5 con errores de guardado y bloqueos (parcheados en abril de 2021) |
+| UX y accesibilidad | 6 | Curva de entrada dura; texto pequeño en consola al lanzar, mejorado después (fuente mayor, fuentes para dislexia) |
 | Tono y voz | 10 | Tragicomedia coherente de principio a fin |
-| Recepción e influencia | 9 | Clásico moderno del RPG narrativo; la crisis del estudio empaña su continuidad |
+| Recepción e influencia | 9 | Metacritic 91 (PC), 4 de 4 en The Game Awards 2019, BAFTA a narrativa; la crisis del estudio canceló la secuela |
 
-**Secciones incompletas por falta de material:** cifras exactas de notas y ventas, requisitos técnicos oficiales, lista de fallos y parches concretos, catálogo completo de opciones de accesibilidad y citas textuales del guion (todas parafraseadas).
+**Sigue incompleto:** cifras de ventas, requisitos recomendados oficiales actuales, notas de cada parche, si llegaron las opciones de daltonismo y fotosensibilidad, títulos concretos que reconocen su influencia y citas textuales del guion (todas parafraseadas). Las secciones de diseño, narrativa, arte y tono son análisis propio **[I]**: no hay "material" contra el que verificarlas, solo jugar o leer el guion.
+
+## 📚 Fuentes verificadas (2026-12-01)
+- Wikipedia, *Disco Elysium* (fechas, plataformas, premios, salida del equipo, Y12, Red Info): https://en.wikipedia.org/wiki/Disco_Elysium
+- Metacritic, original y The Final Cut: https://www.metacritic.com/game/disco-elysium/ · https://www.metacritic.com/game/disco-elysium-the-final-cut/
+- *Can I Play That?*, análisis de accesibilidad de The Final Cut en consola (2021-03-31) y actualización de fuentes para dislexia (2022-06-30): https://caniplaythat.com/2021/03/31/disco-elysium-the-final-cut-can-i-play-that-accessibility-review/ · https://caniplaythat.com/2022/06/30/disco-elysium-the-final-cut-pc-accessibility-update-implements-dyslexic-fonts/
+- PlayStation LifeStyle, parches de PS4/PS5 (2021-04-11): https://www.playstationlifestyle.net/2021/04/11/disco-elysium-ps5-ps4-fixes
+- Player.One, rebaja de requisitos mínimos (2020-05-12): https://www.player.one/disco-elysium-latest-patch-drastically-reduces-minimum-system-requirements-134580
+- ResetEra, requisitos de Mac al lanzar: https://www.resetera.com/threads/disco-elysium-is-now-available-on-mac.192999/
 
 ## 🔗 Relacionado
 - Proyectos: [[rpg-narrativo-quijote]] · [[proyecto-dq]]
