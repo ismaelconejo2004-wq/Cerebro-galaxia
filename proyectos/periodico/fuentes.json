@@ -393,7 +393,7 @@
       "idioma": "es",
       "titularidad": "Medio público",
       "feeds": [
-        "https://news.google.com/rss/search?q=site:rtve.es+when:1d&hl=es"https://api2.rtve.es/rss/temas_noticias.xml"gl=ES"https://api2.rtve.es/rss/temas_noticias.xml"ceid=ES:es"
+        "https://news.google.com/rss/search?q=site:rtve.es+when:1d&hl=es&gl=ES&ceid=ES:es"
       ]
     },
     {
@@ -405,7 +405,7 @@
       "pais": "Reino Unido",
       "idioma": "en",
       "feeds": [
-        "https://news.google.com/rss/search?q=site:telegraph.co.uk+when:1d&hl=en-GB"https://www.telegraph.co.uk/news/rss.xml"gl=GB"https://www.telegraph.co.uk/news/rss.xml"ceid=GB:en"
+        "https://news.google.com/rss/search?q=site:telegraph.co.uk+when:1d&hl=en-GB&gl=GB&ceid=GB:en"
       ]
     },
     {
@@ -417,7 +417,7 @@
       "pais": "Estados Unidos",
       "idioma": "en",
       "feeds": [
-        "https://news.google.com/rss/search?q=site:wsj.com+when:1d&hl=en-US"https://feeds.a.dj.com/rss/RSSWorldNews.xml"gl=US"https://feeds.a.dj.com/rss/RSSWorldNews.xml"ceid=US:en"
+        "https://news.google.com/rss/search?q=site:wsj.com+when:1d&hl=en-US&gl=US&ceid=US:en"
       ]
     },
     {
@@ -462,7 +462,7 @@
       "pais": "Italia",
       "idioma": "it",
       "feeds": [
-        "https://news.google.com/rss/search?q=site:corriere.it+when:1d&hl=it"https://xml2.corriereobjects.it/rss/esteri.xml"gl=IT"https://xml2.corriereobjects.it/rss/esteri.xml"ceid=IT:it"
+        "https://news.google.com/rss/search?q=site:corriere.it+when:1d&hl=it&gl=IT&ceid=IT:it"
       ]
     }
   ]
