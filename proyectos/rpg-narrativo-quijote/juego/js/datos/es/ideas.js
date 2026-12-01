@@ -116,5 +116,7 @@ QQQ.DATOS.ideas = {
 QQQ.DATOS.objetos = {
   yelmo: { nombre: "El yelmo (que es una bacía)", descripcion: "Te lo has puesto. Te queda grande.", mods: { caballeria: 1 } },
   bacia: { nombre: "La bacía de maese Nicolás", descripcion: "Latón, yeso y jabón. Una prueba.", mods: {} },
-  baciyelmo: { nombre: "El baciyelmo", descripcion: "Bacía y yelmo a la vez. Depende de quién mire.", mods: { cronista: 1 } }
+  baciyelmo: { nombre: "El baciyelmo", descripcion: "Bacía y yelmo a la vez. Depende de quién mire.", mods: { cronista: 1 } },
+  amadis: { nombre: "Amadís de Gaula (chamuscado)", descripcion: "El libro que el cura salvó del fuego. Pesa como un ladrillo de tu pared.", mods: { caballeria: 1 } },
+  carta: { nombre: "La carta del cura", descripcion: "Seis ducados, una fecha de vuelta y la cruz de Sancho.", mods: {} }
 };

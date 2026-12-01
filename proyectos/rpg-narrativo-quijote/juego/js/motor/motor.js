@@ -112,6 +112,22 @@
     return res;
   };
 
+  /** Escena que sigue al final alcanzado (null si la historia se detiene aquí). */
+  M.siguiente = function (e) {
+    if (!e.terminado) return null;
+    return M.nodo(e).siguiente || null;
+  };
+
+  /** Pasa a la escena siguiente conservando todo lo decidido hasta ahora. */
+  M.continuar = function (e) {
+    var sig = M.siguiente(e);
+    if (!sig) throw new Error("Este final no tiene escena siguiente");
+    e.capitulos = (e.capitulos || []).concat([{ escena: e.escena, final: e.nodo }]);
+    e.terminado = false;
+    e.pendiente = null;
+    return M.iniciar(e, sig);
+  };
+
   /** Consecuencias que se cumplen al terminar la escena. */
   M.resumen = function (e) {
     return (M.escena(e).consecuencias || [])

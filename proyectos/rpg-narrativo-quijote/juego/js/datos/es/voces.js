@@ -36,7 +36,10 @@ QQQ.DATOS.personajes = {
   tu: { nombre: "Tú" },
   ama: { nombre: "El ama" },
   antonia: { nombre: "Antonia" },
-  sancho: { nombre: "Sancho" }
+  sancho: { nombre: "Sancho" },
+  cura: { nombre: "El cura" },
+  barbero: { nombre: "Maese Nicolás" },
+  teresa: { nombre: "Teresa Panza" }
 };
 
 QQQ.DATOS.arquetipos = [

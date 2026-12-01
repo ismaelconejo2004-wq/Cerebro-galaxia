@@ -156,8 +156,12 @@ Los molinos se asocian popularmente a Campo de Criptana, pero **la novela no nom
 
 ### 3.4 Estructura por actos
 
-**Acto I — El aposento tapiado (la aldea).** Escena 1 (prototipo) → hablar con el cura y el barbero → reclutar a Sancho (prometer ínsula / pagar salario) → primera noche: la carta del cura.
-*Decisiones:* cómo lees la pared (caballeresca / llana / doble / quedarte); qué le prometes a Sancho; si te llevas el yelmo o la bacía.
+**Acto I — El aposento tapiado (la aldea). ✅ Jugable completo (2026-12-01).** Tres escenas encadenadas:
+1. **«El aposento tapiado»** (`escena-01-aposento.js`, 33 nodos): la pared, la bacía, el ama. 4 finales; quedarse en la cama detiene la historia.
+2. **«El cura y el barbero»** (`escena-02-cura.js`, 27 nodos): confesión o mentira de la pared, la bacía devuelta o convertida en «yelmo» (el barbero cobra la diferencia), el secreto del cura (salvó *Amadís* por gusto; se descubre con Piedad o con Cronista) y un duelo de citas. 4 finales: salir con permiso, como cómplice del cura, huyendo, o quedarse en casa (la historia se detiene).
+3. **«El escudero que no sabía leer»** (`escena-03-sancho.js`, 28 nodos): prometer ínsula, salario o la verdad; Teresa Panza y sus monedas nuevas; las alforjas hechas de antemano; la primera noche y **la carta del cura**: el recibo de seis ducados firmado con la cruz de Sancho. 8 finales según qué haces con la carta (pedir cuentas, callar, devolverla, escribir debajo «Leído. Y aun así, vamos», no leerla, quemarla, creerla obra de Frestón…).
+*Decisiones:* cómo lees la pared; cómo sales de la sacristía; qué le prometes a Sancho; si lees la carta y qué haces con ella.
+*Cambio respecto al diseño (2026-12-01):* la carta **se puede encontrar ya en el acto I**. El acto III conserva el peso: si no la leíste, se revela allí; si la leíste, allí se decide el perdón. Así el jugador elige entre saber y confiar desde la primera noche.
 
 **Acto II — Los caminos de Montiel (camino, venta, molinos).** Andrés y su amo → la venta: Maritornes, el ventero y Yusuf con el manuscrito que narra tu vida *antes* de que ocurra → los molinos (escena de muestra 2).
 *Decisiones:* intervenir o no con Andrés (vuelve en el acto II con la cuenta); comprar, robar o dejar el manuscrito; cómo afrontas los molinos.
@@ -376,7 +380,9 @@ proyectos/rpg-narrativo-quijote/
         ├── datos/es/
         │   ├── voces.js          ← voces, personajes, arquetipos
         │   ├── ideas.js          ← 15 ideas + objetos
-        │   └── escena-01-aposento.js ← primera escena (JSON)
+        │   ├── escena-01-aposento.js ← acto I, escena 1 (JSON)
+        │   ├── escena-02-cura.js     ← acto I, escena 2 (JSON)
+        │   └── escena-03-sancho.js   ← acto I, escena 3 (JSON)
         ├── motor/
         │   ├── nucleo.js         ← espacio de nombres, traducción
         │   ├── estado.js         ← partida y voces efectivas
@@ -389,7 +395,7 @@ proyectos/rpg-narrativo-quijote/
         │   ├── vinetas.js        ← ilustraciones SVG (grabado + oro)
         │   ├── ajustes.js        ← accesibilidad
         │   └── interfaz.js       ← pantalla, teclado, ventanas
-        └── pruebas/pruebas.js    ← 46 pruebas automáticas
+        └── pruebas/pruebas.js    ← 74 pruebas automáticas
 ```
 
 # c) Esquema JSON del árbol de diálogos (escena 1)
@@ -456,11 +462,13 @@ flowchart TD
 ```
 
 # d) Prototipo jugable
-En `juego/`. Abrir `index.html` con doble clic. Incluye: motor de diálogo, 5 voces con intervenciones pasivas y activas, tiradas con baraja española y probabilidad visible, Velo con efectos visuales y mecánicos, biblioteca interior funcional (4 ideas descubribles), objetos, desmayo/desaliento, guardado automático con versiones y exportación, ajustes de accesibilidad y 4 finales de escena con resumen de consecuencias.
+En `juego/`. Abrir `index.html` con doble clic. **Acto I completo: 3 escenas encadenadas, 88 nodos, 20 tiradas, 16 finales.** Cada final que continúa muestra el botón «Seguir: «título»»; todo lo decidido (flags, objetos, ideas, Velo, confianza) pasa a la escena siguiente. Un final puede llevar `"siguiente": "<escena>"`; una escena puede llevar `"cierre"` para los finales que detienen la historia. Ids de nodo y de tirada con prefijo por escena (`c_`, `s_`). Incluye además: motor de diálogo, 5 voces con intervenciones pasivas y activas, tiradas con baraja española y probabilidad visible, Velo con efectos visuales y mecánicos, biblioteca interior funcional (4 ideas descubribles), objetos, desmayo/desaliento, guardado automático con versiones y exportación, ajustes de accesibilidad y 4 finales de escena con resumen de consecuencias.
 
 # e) Plan de pruebas
 
-Automatizadas en `juego/pruebas.html` (**46 comprobaciones, todas en verde a 2026-12-01**). Se ejecutan con doble clic o sin pantalla (Edge `--headless --dump-dom`).
+Automatizadas en `juego/pruebas.html` (**74 comprobaciones, todas en verde a 2026-12-01**; antes del acto I completo eran 46).
+
+**Acto encadenado.** Explorar el acto entero de golpe son millones de estados (las escenas se multiplican entre sí). Por eso la escena 1 se explora entera (~220.000 estados por arquetipo) y cada escena siguiente se explora entera desde **semillas**: estados finales de la escena anterior elegidos para que cada condición heredada (flag, objeto, idea, confianza, zona del Velo) aparezca activada y desactivada al menos una vez, más una muestra fija. Hoy: 17 semillas y ~121.000 estados en la escena del cura; 17 y ~34.000 en la de Sancho. Además: ids únicos entre escenas, cadena de escenas coherente, paso de capítulo que conserva lo decidido, e invariantes propios por escena (una sola salida de la sacristía; una sola promesa a Sancho; no se puede «saber el trato» sin haber leído la carta). Se ejecutan con doble clic o sin pantalla (Edge `--headless --dump-dom`).
 
 | Grupo | Qué se comprueba | Cómo |
 |---|---|---|
@@ -485,7 +493,8 @@ Automatizadas en `juego/pruebas.html` (**46 comprobaciones, todas en verde a 202
 1. **Probar la escena 1 con 3–5 personas** y anotar dónde se pierden y qué ramas no ven. Ajustar dificultades.
 2. **Revisión filológica** de las citas y de dos datos marcados como dudosos: que el sabio Frestón (o Fristón) es el supuesto autor de *Don Belianís de Grecia*, y la lectura exacta «Quejana» / «verosímiles» de I, 1 según la edición de referencia.
 3. **Progresión por folios**: subir de capítulo cada 4 folios (+1 voz o +1 anaquel), con pantalla propia.
-4. **Escena 2 jugable: el cura y el barbero** (cierre del acto I) y **escena 3: reclutar a Sancho**, con el trato secreto con el cura. Incluir el medidor de confianza doble.
+4. ~~Escena 2: el cura y el barbero, y escena 3: reclutar a Sancho~~ ✅ hechas (2026-12-01). Pendiente de ellas: mostrar la **confianza** (hoy solo se ve en las consecuencias) y el medidor doble con Sancho.
+4b. **Acto II**: Andrés, la venta (Maritornes, ventero, Yusuf y el manuscrito) y los molinos (escena de muestra 2, ya diseñada).
 5. **Validación del esquema** dentro de las pruebas (hoy se validan claves y referencias, no el esquema completo).
 6. **Mapa de la Mancha** con las 7 zonas y desbloqueos por información y confianza.
 7. **Aplicar los efectos «especiales» pendientes** de las ideas (bálsamo, penitencia, la sin par, retablo, conjeturas).

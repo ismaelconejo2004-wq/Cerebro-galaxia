@@ -8,6 +8,7 @@ window.QQQ = window.QQQ || {};
   "use strict";
 
   Q.DATOS = Q.DATOS || { escenas: {} };
+  Q.DATOS.primeraEscena = "aposento";
   Q.I18N = Q.I18N || {};
   Q.idioma = "es";
 

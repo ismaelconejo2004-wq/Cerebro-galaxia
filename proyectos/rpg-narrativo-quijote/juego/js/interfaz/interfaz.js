@@ -123,7 +123,8 @@
   UI.nuevaPartida = function (arquetipoId) {
     e = Q.crearEstado(arquetipoId);
     montarJuego();
-    var sal = Q.Motor.iniciar(e, "aposento");
+    var sal = Q.Motor.iniciar(e, Q.DATOS.primeraEscena);
+    encolar({ tipo: "capitulo", texto: Q.Motor.escena(e).titulo });
     encolarSalida(sal);
     guardar();
     actualizarPanel();
@@ -290,6 +291,8 @@
       p.appendChild(crear("span", "quien", Q.t("relato.tu")));
       p.appendChild(document.createTextNode(" — "));
       p.appendChild(crear("span", "texto", en.texto));
+    } else if (en.tipo === "capitulo") {
+      p = crear("h2", "titulo-capitulo", en.texto);
     } else if (en.tipo === "tirada") {
       p = crear("p", "linea tirada " + (en.exito ? "exito" : "fallo"), en.texto);
     } else {
@@ -450,9 +453,14 @@
     var ul = crear("ul", "consecuencias");
     Q.Motor.resumen(e).forEach(function (txt) { ul.appendChild(crear("li", "", txt)); });
     sec.appendChild(ul);
-    sec.appendChild(crear("p", "continuara", Q.t("fin.siguiente")));
+    var sig = Q.Motor.siguiente(e);
     var acc = crear("div", "fin-acciones");
-    acc.appendChild(boton(Q.t("fin.nueva"), "principal", function () {
+    if (sig) {
+      acc.appendChild(boton(Q.t("fin.seguir", { titulo: Q.DATOS.escenas[sig].titulo }), "principal seguir", UI.seguir));
+    } else {
+      sec.appendChild(crear("p", "continuara", Q.Motor.escena(e).cierre || Q.t("fin.detenida")));
+    }
+    acc.appendChild(boton(Q.t("fin.nueva"), sig ? "" : "principal", function () {
       Q.Guardado.borrar();
       UI.elegirArquetipo();
     }));
@@ -461,6 +469,23 @@
     el.relato.appendChild(sec);
     h.focus();
   }
+
+  /** Pasa al capítulo siguiente sin perder el relato anterior. */
+  UI.seguir = function () {
+    if (ocupado || !e || !Q.Motor.siguiente(e)) return;
+    ocupado = true;
+    var fin = el.relato.querySelector(".fin");
+    if (fin) fin.remove();
+    var sal = Q.Motor.continuar(e);
+    encolar({ tipo: "capitulo", texto: Q.Motor.escena(e).titulo });
+    encolarSalida(sal);
+    guardar();
+    actualizarPanel();
+    reproducir(function () {
+      ocupado = false;
+      if (sal.final) mostrarFin(); else mostrarOpciones();
+    });
+  };
 
   /* ---------- guardado ---------- */
   function guardar() {

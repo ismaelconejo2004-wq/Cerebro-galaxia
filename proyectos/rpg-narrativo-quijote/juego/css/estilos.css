@@ -331,6 +331,11 @@ html[data-movimiento="reducido"] * { transition: none !important; scroll-behavio
 .fin h2 { font-family: var(--letra-titulo); font-weight: normal; }
 .consecuencias li { margin-bottom: 0.3rem; }
 .continuara { font-style: italic; color: var(--tinta-suave); }
+.titulo-capitulo {
+  font-family: var(--letra-titulo); font-weight: normal; text-align: center;
+  margin: 2rem 0 1rem; padding-top: 1rem; border-top: 1px solid var(--tinta-suave);
+}
+.titulo-capitulo:first-child { margin-top: 0; border-top: 0; padding-top: 0; }
 .fin-acciones, .ajustes-acciones { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
 
 /* ---------- ventanas ---------- */

@@ -72,15 +72,20 @@
     return lista;
   }
 
-  /* ---------- 1. Integridad de los datos ---------- */
-  prueba("Datos", "El nodo inicial y los especiales existen", function () {
+  /* ---------- 1. Integridad de los datos (escena por escena) ---------- */
+  var ESCENAS = Object.keys(Q.DATOS.escenas).map(function (k) { return Q.DATOS.escenas[k]; });
+  ESCENAS.forEach(function (esc) {
+  ESC = esc;
+  var en = " · " + esc.titulo;
+
+  prueba("Datos", "El nodo inicial y los especiales existen" + en, function () {
     afirmar(ESC.nodos[ESC.inicio], "Falta el nodo inicial");
     Object.keys(ESC.especiales || {}).forEach(function (k) {
       afirmar(ESC.nodos[ESC.especiales[k]], "Falta el nodo especial " + k);
     });
   });
 
-  prueba("Datos", "Todos los destinos de las opciones existen", function () {
+  prueba("Datos", "Todos los destinos de las opciones existen" + en, function () {
     cadaOpcion(function (o, id) {
       destinos(o).forEach(function (d) {
         afirmar(d === "@volver" || ESC.nodos[d], id + ":" + o.id + " apunta a «" + d + "», que no existe");
@@ -88,7 +93,7 @@
     });
   });
 
-  prueba("Datos", "Cada opción tiene un id único dentro de su nodo", function () {
+  prueba("Datos", "Cada opción tiene un id único dentro de su nodo" + en, function () {
     Object.keys(ESC.nodos).forEach(function (id) {
       var vistos = {};
       (ESC.nodos[id].opciones || []).forEach(function (o) {
@@ -99,7 +104,7 @@
     });
   });
 
-  prueba("Datos", "Quien habla existe (voz o personaje)", function () {
+  prueba("Datos", "Quien habla existe (voz o personaje)" + en, function () {
     Object.keys(ESC.nodos).forEach(function (id) {
       var n = ESC.nodos[id];
       (n.lineas || []).concat(n.alVolver || []).forEach(function (l) {
@@ -109,7 +114,7 @@
     });
   });
 
-  prueba("Datos", "Las tiradas usan voces existentes y dificultades válidas", function () {
+  prueba("Datos", "Las tiradas usan voces existentes y dificultades válidas" + en, function () {
     var porId = {};
     cadaOpcion(function (o, id) {
       if (!o.tirada) return;
@@ -125,7 +130,7 @@
     return Object.keys(porId).length + " tiradas distintas";
   });
 
-  prueba("Datos", "Las condiciones solo usan claves conocidas", function () {
+  prueba("Datos", "Las condiciones solo usan claves conocidas" + en, function () {
     condiciones().forEach(function (c) {
       Object.keys(c).forEach(function (k) {
         afirmar(Q.CLAVES_CONDICION.indexOf(k) >= 0, "Clave de condición desconocida: " + k);
@@ -134,13 +139,13 @@
     });
   });
 
-  prueba("Datos", "Los efectos solo usan claves conocidas", function () {
+  prueba("Datos", "Los efectos solo usan claves conocidas" + en, function () {
     efectos().forEach(function (ef) {
       Object.keys(ef).forEach(function (k) { afirmar(Q.CLAVES_EFECTO.indexOf(k) >= 0, "Clave de efecto desconocida: " + k); });
     });
   });
 
-  prueba("Datos", "Las ideas y objetos mencionados existen", function () {
+  prueba("Datos", "Las ideas y objetos mencionados existen" + en, function () {
     efectos().forEach(function (ef) {
       if (ef.idea) afirmar(Q.DATOS.ideas[ef.idea], "Idea inexistente: " + ef.idea);
       if (ef.objeto) afirmar(Q.DATOS.objetos[ef.objeto], "Objeto inexistente: " + ef.objeto);
@@ -151,7 +156,7 @@
     });
   });
 
-  prueba("Datos", "Los finales no tienen opciones; los demás nodos sí", function () {
+  prueba("Datos", "Los finales no tienen opciones; los demás nodos sí" + en, function () {
     Object.keys(ESC.nodos).forEach(function (id) {
       var n = ESC.nodos[id];
       if (n.final) afirmar(!(n.opciones && n.opciones.length), id + " es final pero tiene opciones");
@@ -159,7 +164,7 @@
     });
   });
 
-  prueba("Datos", "Todos los nodos son alcanzables en el grafo", function () {
+  prueba("Datos", "Todos los nodos son alcanzables en el grafo" + en, function () {
     var vistos = {}, pila = [ESC.inicio].concat(Object.keys(ESC.especiales || {}).map(function (k) { return ESC.especiales[k]; }));
     while (pila.length) {
       var id = pila.pop();
@@ -170,14 +175,24 @@
     var sueltos = Object.keys(ESC.nodos).filter(function (id) { return !vistos[id]; });
     afirmar(!sueltos.length, "Nodos inalcanzables: " + sueltos.join(", "));
   });
+  });
+  ESC = Q.DATOS.escenas.aposento;
 
-  prueba("Flags", "Toda flag que se consulta se activa en algún sitio", function () {
+  /* Une lo recogido en todas las escenas (una flag puede ponerse en una y leerse en otra). */
+  function deTodas(recolector) {
+    var lista = [];
+    ESCENAS.forEach(function (esc) { ESC = esc; lista = lista.concat(recolector()); });
+    ESC = Q.DATOS.escenas.aposento;
+    return lista;
+  }
+
+  prueba("Flags", "Toda flag que se consulta se activa en algún sitio (en esta escena o en una anterior)", function () {
     var puestas = {};
-    efectos().forEach(function (ef) {
+    deTodas(efectos).forEach(function (ef) {
       if (ef.poner) [].concat(ef.poner).forEach(function (f) { puestas[f] = true; });
     });
     var leidas = {};
-    condiciones().forEach(function (c) {
+    deTodas(condiciones).forEach(function (c) {
       [].concat(c.flags || [], c.sinFlags || []).forEach(function (f) { leidas[f] = true; });
     });
     var huerfanas = Object.keys(leidas).filter(function (f) { return !puestas[f]; });
@@ -189,15 +204,56 @@
 
   prueba("Citas", "Toda cita lleva parte y capítulo («I, 7» o «paráfrasis de I, 25»)", function () {
     var n = 0;
-    Object.keys(ESC.nodos).forEach(function (id) {
-      (ESC.nodos[id].lineas || []).forEach(function (l) {
+    ESCENAS.forEach(function (esc) { Object.keys(esc.nodos).forEach(function (id) {
+      (esc.nodos[id].lineas || []).forEach(function (l) {
         if (!l.cita) return;
         n++;
         afirmar(/^(paráfrasis de )?(I|II), \d+(–\d+)?$/.test(l.cita), "Referencia mal formada en " + id + ": " + l.cita);
         if (l.cita.indexOf("paráfrasis") !== 0) afirmar(/^«.*»$/.test(l.texto), "Cita literal sin comillas en " + id);
       });
-    });
+    }); });
     return n + " citas marcadas";
+  });
+
+  prueba("Escenas", "Ids de nodo y de tirada únicos en todo el juego", function () {
+    var nodos = {}, tiradas = {};
+    ESCENAS.forEach(function (esc) {
+      Object.keys(esc.nodos).forEach(function (id) {
+        afirmar(!nodos[id], "El nodo «" + id + "» está en " + nodos[id] + " y en " + esc.id);
+        nodos[id] = esc.id;
+        (esc.nodos[id].opciones || []).forEach(function (o) {
+          if (!o.tirada) return;
+          afirmar(!tiradas[o.tirada.id] || tiradas[o.tirada.id] === esc.id, "La tirada «" + o.tirada.id + "» se repite en otra escena");
+          tiradas[o.tirada.id] = esc.id;
+        });
+      });
+    });
+    return Object.keys(nodos).length + " nodos, " + Object.keys(tiradas).length + " tiradas";
+  });
+
+  prueba("Escenas", "La cadena de escenas es coherente: cada «siguiente» existe y toda escena se alcanza", function () {
+    afirmar(Q.DATOS.escenas[Q.DATOS.primeraEscena], "Falta la primera escena");
+    var alcanzadas = {}, pila = [Q.DATOS.primeraEscena];
+    while (pila.length) {
+      var id = pila.pop();
+      if (alcanzadas[id]) continue;
+      alcanzadas[id] = true;
+      var esc = Q.DATOS.escenas[id];
+      Object.keys(esc.nodos).forEach(function (n) {
+        var sig = esc.nodos[n].siguiente;
+        if (!sig) return;
+        afirmar(esc.nodos[n].final, n + " tiene «siguiente» pero no es final");
+        afirmar(Q.DATOS.escenas[sig], n + " lleva a una escena inexistente: " + sig);
+        pila.push(sig);
+      });
+    }
+    var sueltas = ESCENAS.filter(function (e) { return !alcanzadas[e.id]; }).map(function (e) { return e.id; });
+    afirmar(!sueltas.length, "Escenas a las que no se llega: " + sueltas.join(", "));
+    ESCENAS.forEach(function (esc) {
+      var conSalida = Object.keys(esc.nodos).some(function (n) { return esc.nodos[n].final && !esc.nodos[n].siguiente; });
+      if (conSalida) afirmar(esc.cierre, esc.id + " tiene finales sin continuación pero no tiene texto de cierre");
+    });
+    return Object.keys(alcanzadas).join(" → ");
   });
 
   prueba("Datos", "Voces, arquetipos e ideas completos", function () {
@@ -222,10 +278,29 @@
   });
 
   /* ---------- 2. Exploración exhaustiva de ramas ---------- */
+  function exactamenteUna(e, flags, que) {
+    var activas = flags.filter(function (f) { return e.flags[f]; });
+    afirmar(activas.length === 1, "Al final debe haber exactamente una " + que + " y hay " + activas.length + " (" + activas.join(", ") + ")");
+  }
+
   function invariantes(e) {
     afirmar(e.velo >= Q.VELO_MIN && e.velo <= Q.VELO_MAX, "Velo fuera de rango");
     afirmar(e.ilusion >= 0 && e.ilusion <= Q.ilusionMaxima(e), "Ilusión fuera de rango");
     afirmar(e.aliento >= 0 && e.aliento <= e.alientoMax, "Aliento fuera de rango");
+    afirmar(e.terminado, "El estado final no está marcado como terminado");
+    afirmar(Q.Motor.resumen(e).length >= 1, "Final sin consecuencias visibles");
+    if (e.escena === "cura") {
+      exactamenteUna(e, ["salida_con_permiso", "salida_complice", "salida_huida", "salida_ninguna"], "salida");
+      afirmar(!(e.flags.c_sabe_todo && e.flags.c_cura_miente), "Contradicción: se sabe todo y el cura sigue mintiendo");
+      return;
+    }
+    if (e.escena === "sancho") {
+      afirmar(e.flags.s_promesa, "Sancho viene sin que se le haya prometido nada");
+      exactamenteUna(e, ["promesa_insula", "promesa_salario", "trato_honesto"], "promesa a Sancho");
+      afirmar(!(e.flags.sabe_trato && (e.flags.carta_quemada || e.flags.carta_sin_leer)), "Contradicción: sabe el trato sin haber leído la carta");
+      afirmar(e.capitulos.length === 2, "Al final del acto debería haber dos capítulos anteriores y hay " + e.capitulos.length);
+      return;
+    }
     var lecturas = ["lectura_caballeresca", "lectura_llana", "lectura_doble", "lectura_ninguna"]
       .filter(function (f) { return e.flags[f]; });
     afirmar(lecturas.length === 1, "Al final debe haber exactamente una lectura y hay " + lecturas.length);
@@ -247,20 +322,27 @@
   function explorar(arquetipo, colocarIdeas) {
     var e0 = Q.crearEstado(arquetipo);
     Q.Motor.iniciar(e0, "aposento");
-    var pila = [{ e: e0, prof: 0 }];
-    var vistos = {}, finales = {}, nodos = {}, errores = [], estados = 0;
+    return explorarDesde([e0], colocarIdeas);
+  }
+
+  /* Recorre todas las decisiones y resultados posibles a partir de unos estados iniciales.
+     Devuelve también los estados finales que continúan en otra escena. */
+  function explorarDesde(semillas, colocarIdeas) {
+    var pila = semillas.map(function (s) { return { e: s, prof: 0 }; });
+    var vistos = {}, finales = {}, nodos = {}, errores = [], estados = 0, salida = [];
     while (pila.length && estados < 250000) {
       var item = pila.pop(), e = item.e;
-      var clave = canonico([e.nodo, e.flags, e.tiradas, e.velo, e.ilusion, e.aliento, e.objetos.slice().sort(),
-        e.elegidas, e.ideas, e.pendiente, e.nombre, Object.keys(e.visitados).sort()]);
+      var clave = canonico([e.escena, e.nodo, e.flags, e.tiradas, e.velo, e.ilusion, e.aliento, e.objetos.slice().sort(),
+        e.elegidas, e.ideas, e.pendiente, e.nombre, e.confianza, Object.keys(e.visitados).sort()]);
       if (vistos[clave]) continue;
       vistos[clave] = true;
       estados++;
       nodos[e.nodo] = true;
       if (item.prof > 80) { errores.push("Camino demasiado largo en " + e.nodo); continue; }
-      if (ESC.nodos[e.nodo].final) {
+      if (Q.Motor.nodo(e).final) {
         finales[e.nodo] = (finales[e.nodo] || 0) + 1;
         try { invariantes(e); } catch (err) { errores.push(e.nodo + ": " + err.message); }
+        if (Q.Motor.siguiente(e)) salida.push(e);
         continue;
       }
       if (colocarIdeas) {
@@ -281,10 +363,10 @@
         });
       });
     }
-    return { finales: finales, nodos: nodos, errores: errores, estados: estados, agotado: !pila.length };
+    return { finales: finales, nodos: nodos, errores: errores, estados: estados, agotado: !pila.length, salida: salida };
   }
 
-  var totalNodos = {}, totalFinales = {};
+  var totalNodos = {}, totalFinales = {}, salidasAposento = [];
   Q.DATOS.arquetipos.forEach(function (a) {
     [false, true].forEach(function (colocar) {
       prueba("Ramas", "Recorrido completo · " + a.nombre + (colocar ? " · leyendo ideas" : ""), function () {
@@ -293,6 +375,7 @@
         afirmar(!r.errores.length, r.errores.slice(0, 5).join(" | "));
         Object.keys(r.nodos).forEach(function (n) { totalNodos[n] = true; });
         Object.keys(r.finales).forEach(function (n) { totalFinales[n] = (totalFinales[n] || 0) + r.finales[n]; });
+        salidasAposento = salidasAposento.concat(r.salida);
         return r.estados + " estados, finales: " + Object.keys(r.finales).sort().join(", ");
       });
     });
@@ -308,6 +391,104 @@
     var nunca = Object.keys(ESC.nodos).filter(function (n) { return !totalNodos[n] && n !== "desmayo"; });
     afirmar(!nunca.length, "Nodos nunca visitados: " + nunca.join(", "));
     if (!totalNodos.desmayo) aviso("Ramas", "El desmayo no se alcanza en esta escena con el Aliento inicial (2); se prueba forzándolo.");
+  });
+
+  /* ---------- 2b. El acto I encadenado ----------
+     Explorar el acto entero de golpe son millones de estados (las escenas se multiplican).
+     Cada escena se explora entera desde un conjunto de semillas: estados finales de la escena
+     anterior elegidos para que cada condición heredada (flag, objeto, idea, confianza, zona
+     del Velo) aparezca al menos una vez activada y otra desactivada, más una muestra fija. */
+  function leidasEn(esc) {
+    var r = { flags: {}, ideas: {}, confianza: {} };
+    (function rec(v) {
+      if (Array.isArray(v)) { v.forEach(rec); return; }
+      if (!v || typeof v !== "object") return;
+      Object.keys(v).forEach(function (k) {
+        if (k === "flags" || k === "sinFlags") [].concat(v[k]).forEach(function (f) { r.flags[f] = true; });
+        else if (k === "idea" || k === "ideaInteriorizada") r.ideas[v[k]] = true;
+        else if (k === "confianzaMin") Object.keys(v[k]).forEach(function (p) { r.confianza[p] = true; });
+        rec(v[k]);
+      });
+    })(esc);
+    return r;
+  }
+
+  function semillasPara(finales, escId) {
+    var L = leidasEn(Q.DATOS.escenas[escId]);
+    var cands = finales.map(function (f) {
+      var c = Q.clonar(f);
+      Q.Motor.continuar(c);
+      c.registro = [];
+      var rasgos = Object.keys(L.flags).map(function (k) { return "f:" + k + ":" + !!c.flags[k]; })
+        .concat(Object.keys(Q.DATOS.objetos).map(function (o) { return "o:" + o + ":" + (c.objetos.indexOf(o) >= 0); }))
+        .concat(Object.keys(L.ideas).map(function (i) { return "i:" + i + ":" + !!c.ideas[i]; }))
+        .concat(Object.keys(L.confianza).map(function (p) { return "c:" + p + ":" + ((c.confianza[p] || 0) > 0); }))
+        .concat(["z:" + Q.zonaVelo(c.velo)]);
+      return { e: c, rasgos: rasgos };
+    });
+    var falta = {}, elegidas = [];
+    cands.forEach(function (x) { x.rasgos.forEach(function (t) { falta[t] = true; }); });
+    while (Object.keys(falta).length) {
+      var mejor = null, valor = 0;
+      cands.forEach(function (x) {
+        var v = x.rasgos.filter(function (t) { return falta[t]; }).length;
+        if (v > valor) { valor = v; mejor = x; }
+      });
+      elegidas.push(mejor.e);
+      mejor.rasgos.forEach(function (t) { delete falta[t]; });
+    }
+    var paso = Math.max(1, Math.floor(cands.length / 12));          // muestra fija y reproducible
+    for (var i = 0; i < cands.length; i += paso) elegidas.push(cands[i].e);
+    return elegidas;
+  }
+
+  var salidasPrevias = salidasAposento;
+  ["cura", "sancho"].forEach(function (escId) {
+    var esc = Q.DATOS.escenas[escId], nodosVistos = {}, finalesVistos = {}, siguientes = [];
+    prueba("Acto I", "Recorrido completo de «" + esc.titulo + "» desde lo decidido antes", function () {
+      afirmar(salidasPrevias.length, "No llega ninguna partida desde la escena anterior");
+      var semillas = semillasPara(salidasPrevias, escId), estados = 0;
+      semillas.forEach(function (s) {
+        [false, true].forEach(function (colocar) {
+          var r = explorarDesde([Q.clonar(s)], colocar);
+          afirmar(r.agotado, "La exploración no terminó (demasiados estados)");
+          afirmar(!r.errores.length, r.errores.slice(0, 5).join(" | "));
+          estados += r.estados;
+          Object.keys(r.nodos).forEach(function (n) { nodosVistos[n] = true; });
+          Object.keys(r.finales).forEach(function (n) { finalesVistos[n] = true; });
+          siguientes = siguientes.concat(r.salida);
+        });
+      });
+      return semillas.length + " semillas, " + estados + " estados";
+    });
+    prueba("Acto I", "«" + esc.titulo + "»: se alcanzan todos los finales y se visitan todos los nodos", function () {
+      var finales = Object.keys(esc.nodos).filter(function (n) { return esc.nodos[n].final; });
+      var sinAlcanzar = finales.filter(function (n) { return !finalesVistos[n]; });
+      afirmar(!sinAlcanzar.length, "Finales nunca alcanzados: " + sinAlcanzar.join(", "));
+      var nunca = Object.keys(esc.nodos).filter(function (n) { return !nodosVistos[n] && n !== esc.especiales.sinAliento; });
+      afirmar(!nunca.length, "Nodos nunca visitados: " + nunca.join(", "));
+      return finales.length + " finales";
+    });
+    salidasPrevias = siguientes;
+  });
+
+  prueba("Acto I", "Pasar de capítulo conserva lo decidido y anota el capítulo terminado", function () {
+    var e = Q.crearEstado("hidalgo");
+    Q.Motor.iniciar(e, "aposento");
+    e.flags.lectura_llana = true;
+    e.objetos.push("bacia");
+    Q.Motor.entrar(e, "fin_llano");
+    afirmar(Q.Motor.siguiente(e) === "cura", "fin_llano debería llevar a «cura»");
+    Q.Motor.continuar(e);
+    afirmar(e.escena === "cura" && e.nodo === "c_sacristia" && !e.terminado, "No empezó la escena del cura");
+    afirmar(e.flags.lectura_llana && e.objetos.indexOf("bacia") >= 0, "Se perdió lo decidido en la escena anterior");
+    afirmar(e.capitulos.length === 1 && e.capitulos[0].final === "fin_llano", "No se anotó el capítulo");
+    var ids = Q.Motor.opciones(e).map(function (o) { return o.id; });
+    afirmar(ids.indexOf("quien") >= 0 && ids.indexOf("bacia") >= 0, "Las opciones no tienen en cuenta lo heredado: " + ids.join(", "));
+    var e2 = Q.crearEstado("hidalgo");
+    Q.Motor.iniciar(e2, "aposento");
+    Q.Motor.entrar(e2, "fin_cama");
+    afirmar(Q.Motor.siguiente(e2) === null, "Quedarse en la cama no debería tener continuación");
   });
 
   prueba("Ramas", "Desaliento: con Ilusión a cero se impone el desvío y luego se vuelve", function () {
@@ -576,12 +757,34 @@
     return pasos + " decisiones; final: " + Q.Interfaz.estado().nodo;
   });
 
+  prueba("Interfaz", "Se juega el acto I entero pasando de capítulo con el botón «Seguir»", function () {
+    var banco = document.getElementById("banco");
+    Q.Interfaz.montar(banco);
+    Array.prototype.filter.call(banco.querySelectorAll(".portada-acciones button"), function (b) {
+      return b.textContent === Q.t("portada.nueva");
+    })[0].click();
+    banco.querySelector(".arquetipo button").click();
+    var pasos = 0, capitulos = 0;
+    while (pasos < 200) {
+      pasos += jugarConTeclado(banco, function () { return 1; });
+      var seguir = banco.querySelector(".fin button.seguir");
+      if (!seguir) break;
+      seguir.click();
+      capitulos++;
+    }
+    afirmar(capitulos === 2, "Se esperaban dos pasos de capítulo y hubo " + capitulos);
+    afirmar(banco.querySelectorAll(".titulo-capitulo").length === 3, "Deberían verse tres títulos de capítulo");
+    afirmar(Q.Interfaz.estado().escena === "sancho", "No se llegó a la escena de Sancho");
+    afirmar(banco.querySelector(".continuara"), "El final del acto no muestra el texto de cierre");
+    return pasos + " decisiones; final: " + Q.Interfaz.estado().nodo;
+  });
+
   prueba("Interfaz", "Continuar restaura el relato guardado", function () {
     var banco = document.getElementById("banco");
     var lineasAntes = Q.Interfaz.estado().registro.length;
     Q.Interfaz.montar(banco);
     banco.querySelector(".portada-acciones button").click(); // «Continuar»
-    afirmar(banco.querySelectorAll(".registro .linea").length === lineasAntes, "El relato restaurado no coincide");
+    afirmar(banco.querySelectorAll(".registro .linea, .registro .titulo-capitulo").length === lineasAntes, "El relato restaurado no coincide");
     afirmar(banco.querySelector(".fin"), "Debería mostrar el final guardado");
   });
 

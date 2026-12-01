@@ -107,6 +107,73 @@
         '<path d="M236 70 Q220 60 214 44 M286 72 Q302 62 306 46"/>' +
         '<circle cx="257" cy="60" r="1.5" fill="var(--oro)"/><circle cx="265" cy="60" r="1.5" fill="var(--oro)"/>' +
         '<path d="M120 120 L132 108 L144 120" stroke-width="2"/>' +
+      '</g>'),
+
+    sacristia: svg("Sacristía con un arcón, un crucifijo y dos hombres",
+      '<g class="realidad" stroke="var(--tinta)" stroke-width="2" fill="none">' +
+        '<rect x="0" y="0" width="320" height="200" fill="url(#rayado-fino)" stroke="none" opacity=".4"/>' +
+        '<path d="M130 20 L130 90 Q160 60 190 90 L190 20 Z" fill="var(--papel)"/>' +
+        '<path d="M160 30 L160 70 M148 42 L172 42"/>' +
+        '<rect x="20" y="130" width="90" height="40" fill="url(#rayado)"/>' +
+        '<path d="M20 130 Q65 112 110 130" fill="var(--papel)"/>' +
+        '<rect x="240" y="120" width="10" height="50" fill="var(--papel)"/>' +
+        '<path d="M245 120 Q241 110 245 104 Q249 110 245 120" fill="var(--tinta)"/>' +
+        '<circle cx="170" cy="104" r="10" fill="var(--papel)"/>' +
+        '<path d="M156 180 L160 116 Q170 110 180 116 L186 180 Z" fill="var(--tinta)"/>' +
+        '<circle cx="212" cy="110" r="9" fill="var(--papel)"/>' +
+        '<path d="M200 180 L203 122 Q212 116 221 122 L226 180 Z" fill="var(--papel)"/>' +
+        '<path d="M204 140 L222 140" />' +
+        '<line x1="0" y1="180" x2="320" y2="180"/>' +
+      '</g>' +
+      '<g class="fantasia" stroke="var(--oro)" stroke-width="2.5" fill="none">' +
+        '<path d="M40 128 L40 104 L90 104 L90 128"/>' +
+        '<path d="M46 104 L46 96 L84 96 L84 104" stroke-width="2"/>' +
+        '<path d="M58 112 L72 112 M65 106 L65 122" stroke-width="2"/>' +
+        '<circle cx="160" cy="50" r="30" stroke-dasharray="3 5"/>' +
+      '</g>'),
+
+    corral: svg("Corral al atardecer con una higuera, un asno y una albarda",
+      '<g class="realidad" stroke="var(--tinta)" stroke-width="2" fill="none">' +
+        '<circle cx="260" cy="60" r="22" fill="var(--papel)"/>' +
+        '<path d="M0 140 L320 140" />' +
+        '<path d="M0 140 L0 120 L120 120 L120 140" fill="url(#rayado-fino)"/>' +
+        '<path d="M60 140 L64 70" stroke-width="4"/>' +
+        '<path d="M64 70 Q30 60 34 40 Q60 20 90 36 Q110 54 64 70" fill="url(#rayado)"/>' +
+        '<rect x="170" y="128" width="44" height="20" rx="8" fill="var(--papel)"/>' +
+        '<path d="M210 128 L222 112 L226 118 L216 134"/>' +
+        '<line x1="176" y1="148" x2="174" y2="168"/><line x1="206" y1="148" x2="208" y2="168"/>' +
+        '<path d="M110 168 Q130 150 150 168 Z" fill="var(--papel)"/>' +
+        '<circle cx="128" cy="138" r="7" fill="var(--papel)"/>' +
+        '<path d="M120 168 L122 148 Q128 144 134 148 L136 168" fill="url(#rayado-fino)"/>' +
+        '<path d="M140 100 L300 100" stroke-dasharray="1 6"/>' +
+        '<rect x="236" y="100" width="14" height="18" fill="var(--papel)"/><rect x="262" y="100" width="12" height="16" fill="var(--papel)"/>' +
+      '</g>' +
+      '<g class="fantasia" stroke="var(--oro)" stroke-width="2.5" fill="none">' +
+        '<path d="M150 66 L150 30 L166 22 L182 30 L182 66 Z"/>' +
+        '<path d="M160 66 L160 50 Q166 44 172 50 L172 66"/>' +
+        '<path d="M146 30 L186 30" stroke-dasharray="3 3"/>' +
+        '<path d="M166 22 L166 10 L176 14 L166 18"/>' +
+        '<path d="M160 120 L170 104 L180 120" stroke-width="2"/>' +
+      '</g>'),
+
+    noche: svg("Hoguera bajo una encina, de noche, con un hombre dormido",
+      '<g class="realidad" stroke="var(--tinta)" stroke-width="2" fill="none">' +
+        '<rect x="0" y="0" width="320" height="200" fill="url(#rayado)" stroke="none" opacity=".55"/>' +
+        '<path d="M0 150 Q160 138 320 150 L320 200 L0 200 Z" fill="var(--papel)"/>' +
+        '<path d="M240 150 L244 80" stroke-width="5"/>' +
+        '<path d="M244 84 Q190 80 196 54 Q230 20 280 40 Q310 66 244 84" fill="url(#rayado-fino)"/>' +
+        '<path d="M140 160 Q150 130 160 160 Q166 140 172 160 Z" fill="var(--papel)"/>' +
+        '<path d="M134 164 L178 164" stroke-width="3"/>' +
+        '<path d="M40 166 Q70 150 110 162 L110 170 L40 170 Z" fill="url(#rayado-fino)"/>' +
+        '<ellipse cx="44" cy="160" rx="10" ry="7" fill="var(--papel)"/>' +
+        '<rect x="78" y="150" width="10" height="7" fill="var(--papel)"/>' +
+        '<circle cx="40" cy="30" r="1.5" fill="var(--tinta)"/><circle cx="90" cy="20" r="1.5" fill="var(--tinta)"/>' +
+        '<circle cx="150" cy="40" r="1.5" fill="var(--tinta)"/><circle cx="120" cy="70" r="1.5" fill="var(--tinta)"/>' +
+      '</g>' +
+      '<g class="fantasia" stroke="var(--oro)" stroke-width="2.5" fill="none">' +
+        '<path d="M40 30 L90 20 L150 40 L120 70 L40 30"/>' +
+        '<circle cx="83" cy="153" r="10" stroke-dasharray="2 3"/>' +
+        '<path d="M150 128 Q156 108 150 92 M162 130 Q170 112 164 98" stroke-width="2"/>' +
       '</g>')
   };
 })(window.QQQ);

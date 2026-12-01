@@ -32,6 +32,7 @@
       objetos: [],
       confianza: {},       // personaje → número
       decisiones: 0,
+      capitulos: [],       // escenas ya terminadas: [{ escena, final }]
       registro: [],        // lo que se ha mostrado, para restaurar al cargar
       terminado: false
     };

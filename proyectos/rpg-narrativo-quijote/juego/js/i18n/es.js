@@ -6,12 +6,12 @@ QQQ.I18N.es = {
   "portada.continuar": "Continuar la historia",
   "portada.nueva": "Nueva partida",
   "portada.ajustes": "Ajustes y accesibilidad",
-  "portada.aviso": "Prototipo: primera escena, «El aposento tapiado». Basado libremente en el Quijote (1605 y 1615). Las citas de Cervantes aparecen marcadas.",
+  "portada.aviso": "Acto I completo: «El aposento tapiado», «El cura y el barbero» y «El escudero que no sabía leer». Basado libremente en el Quijote (1605 y 1615). Las citas de Cervantes aparecen marcadas.",
   "portada.sinGuardado": "Este navegador no deja guardar la partida. Puedes jugar igual y copiarla como texto desde Ajustes.",
   "portada.danada": "La partida guardada estaba dañada y no se ha podido abrir. Se ha apartado una copia por si acaso.",
   "portada.versionFutura": "La partida guardada es de una versión más nueva del juego.",
   "arquetipo.titulo": "¿Qué hidalgo despierta esta mañana?",
-  "arquetipo.ayuda": "Elige con qué voces conviven en tu cabeza. Todas las combinaciones pueden terminar la escena.",
+  "arquetipo.ayuda": "Elige con qué voces conviven en tu cabeza. Todas las combinaciones pueden terminar el acto.",
   "arquetipo.elegir": "Despertar así",
   "arquetipo.volver": "Volver",
 
@@ -108,9 +108,10 @@ QQQ.I18N.es = {
   "ajustes.teclas": "Teclado: números 1–9 para responder · Espacio para mostrar todo el texto · B biblioteca · A ajustes · Esc cerrar ventanas.",
 
   "fin.titulo": "Fin del capítulo",
-  "fin.consecuencias": "Lo que esta mañana ha decidido",
+  "fin.consecuencias": "Lo que este capítulo ha decidido",
   "fin.estado": "Terminas con el Velo en {velo} ({zona}), Aliento {aliento} e Ilusión {ilusion}.",
   "fin.nueva": "Empezar de nuevo",
   "fin.portada": "Volver a la portada",
-  "fin.siguiente": "Continuará en «El escudero que no sabía leer» (aún no escrito)."
+  "fin.seguir": "Seguir: «{titulo}»",
+  "fin.detenida": "Aquí se detiene esta historia. Puedes empezarla de nuevo y leerla de otra manera."
 };

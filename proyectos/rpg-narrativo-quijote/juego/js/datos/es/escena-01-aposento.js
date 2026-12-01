@@ -8,6 +8,7 @@ QQQ.DATOS.escenas["aposento"] = {
   "id": "aposento",
   "titulo": "El aposento tapiado",
   "inicio": "despertar",
+  "cierre": "Aquí se detiene esta historia: el hidalgo no sale de casa. Empieza de nuevo para leerla de otra manera.",
   "especiales": { "sinIlusion": "desaliento", "sinAliento": "desmayo" },
   "nodos": {
 
@@ -417,6 +418,7 @@ QQQ.DATOS.escenas["aposento"] = {
 
     "fin_caballeresco": {
       "final": true,
+      "siguiente": "cura",
       "vineta": "calle",
       "lineas": [
         { "habla": "narrador", "texto": "Abres el ventanuco y gritas el nombre de Sancho tan fuerte que el asno se para antes que él." },
@@ -432,6 +434,7 @@ QQQ.DATOS.escenas["aposento"] = {
 
     "fin_llano": {
       "final": true,
+      "siguiente": "cura",
       "vineta": "calle",
       "lineas": [
         { "habla": "narrador", "texto": "Te vistes despacio, con el jubón de los domingos. El ama te sigue por la casa sin atreverse a preguntar." },
@@ -447,6 +450,7 @@ QQQ.DATOS.escenas["aposento"] = {
 
     "fin_doble": {
       "final": true,
+      "siguiente": "cura",
       "vineta": "calle",
       "lineas": [
         { "habla": "narrador", "texto": "Llamas a Sancho por el ventanuco y, antes de bajar, te vuelves hacia el ama." },
