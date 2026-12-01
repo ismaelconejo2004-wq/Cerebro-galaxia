@@ -370,3 +370,6 @@ html.android-tapado body { padding-bottom: calc(72px + max(env(safe-area-inset-b
 .post-x-enlaces, .post-x-fuente, .post-x-metricas { margin: 4px 0 0; font-size: 13px; color: var(--tinta-3); overflow-wrap: anywhere; }
 .post-x-fuente { color: var(--tinta-2); }
 .post-x a { color: var(--tinta); text-underline-offset: 3px; }
+.post-x-pais { font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--tinta-2); }
+#x-filtro { margin: 0 0 6px; }
+#x-filtro:empty { display: none; }

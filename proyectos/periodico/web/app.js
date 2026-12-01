@@ -16,11 +16,11 @@
   var $ = function (id) { return document.getElementById(id); };
   var datos = null, pendiente = null, local = null, cargandoLocal = null;
   var fuentesPorId = {};
-  var estado = { vista: "Portada", seccion: "Todo", solo: false, zona: "", comarca: "", zonaModo: "localidad", orden: "relevancia" };
+  var estado = { vista: "Portada", seccion: "Todo", solo: false, zona: "", comarca: "", zonaModo: "localidad", orden: "relevancia", redesPais: "España" };
   var busqueda = { q: "", pais: "" }; // no se guardan: cada visita empieza limpia
   try {
     var g = JSON.parse(localStorage.getItem("periodico-prefs") || "{}");
-    ["vista", "seccion", "zona", "comarca", "zonaModo", "orden"].forEach(function (k) { if (typeof g[k] === "string") estado[k] = g[k]; });
+    ["vista", "seccion", "zona", "comarca", "zonaModo", "orden", "redesPais"].forEach(function (k) { if (typeof g[k] === "string") estado[k] = g[k]; });
     estado.solo = !!g.solo;
   } catch (e) {}
   if (estado.vista === "Última hora") { estado.vista = "Portada"; estado.orden = "recientes"; }
@@ -611,6 +611,7 @@
     var art = el("article", "post-x");
     var cab = el("div", "post-x-cabeza");
     cab.appendChild(el("span", "sello sello-x", "Sin contrastar"));
+    if (p.pais) cab.appendChild(el("span", "post-x-pais", p.pais));
     cab.appendChild(el("span", "noticia-hora", haceCuanto(p.fecha)));
     art.appendChild(cab);
     art.appendChild(el("p", "post-x-texto", p.texto));
@@ -654,12 +655,30 @@
     var nombres = activas.map(function (k) { return REDES[k] === "X" ? "X (antes Twitter)" : REDES[k]; });
     $("x-sub").textContent = "Lo que se está publicando en " + (nombres.length ? nombres.join(" y ") : "redes sociales") +
       (tags.length ? " con " + tags.join(", ") : "") + ".";
-    cont.textContent = "";
+    cont.textContent = ""; $("x-filtro").textContent = "";
     if (!activas.length) return vacio(cont, "Todavía sin datos", "Las publicaciones de las redes aparecerán en la próxima actualización del periódico.");
     var pubs = [];
     activas.forEach(function (k) { (datosX[k].publicaciones || []).forEach(function (p) { if (!p.red) p.red = k; pubs.push(p); }); });
     pubs.sort(function (a, b) { return new Date(b.fecha) - new Date(a.fecha); });
-    if (!pubs.length) return vacio(cont, "Nada por aquí", "No hay publicaciones recientes con esas etiquetas.");
+    // Filtro por país: por defecto, lo publicado desde España
+    var grupos = {
+      "España": pubs.filter(function (p) { return p.pais === "España"; }),
+      "Otros países": pubs.filter(function (p) { return p.pais && p.pais !== "España"; }),
+      "Todas": pubs
+    };
+    if (!grupos[estado.redesPais]) estado.redesPais = "España";
+    var filtro = $("x-filtro");
+    filtro.textContent = "";
+    Object.keys(grupos).forEach(function (k) {
+      var b = el("button", "chip", k + " (" + grupos[k].length + ")");
+      b.type = "button";
+      b.setAttribute("aria-pressed", k === estado.redesPais ? "true" : "false");
+      b.addEventListener("click", function () { estado.redesPais = k; guardarPrefs(); pintarX(); });
+      filtro.appendChild(b);
+    });
+    pubs = grupos[estado.redesPais];
+    if (!pubs.length) return vacio(cont, "Nada por aquí", estado.redesPais === "España" ?
+      "Ahora mismo no hay publicaciones desde España con esas etiquetas. Prueba con «Todas»." : "No hay publicaciones recientes con esas etiquetas.");
     var consultas = activas.map(function (k) { return datosX[k].consultado; }).filter(Boolean).sort();
     var titulo = "Últimas 48 horas" + (consultas.length ? " · consultado " + haceCuanto(consultas[consultas.length - 1]) : "");
     cont.appendChild(el("h2", "titulo-bloque", titulo));

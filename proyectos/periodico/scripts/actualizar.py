@@ -936,6 +936,97 @@ def _quitar_ruido(pubs, conf):
     return limpias
 
 
+# País de origen de una publicación (no de qué habla, sino desde dónde se publica), para poder
+# mostrar primero lo de España. Se deduce, por orden: del dominio de la cuenta o de sus enlaces,
+# de los medios conocidos, y si no, del texto (sitios y palabras muy de España o de otro país).
+PAIS_DOMINIO = {
+    "es": "España", "cat": "España", "eus": "España", "gal": "España",
+    "mx": "México", "ar": "Argentina", "ni": "Nicaragua", "co": "Colombia", "cl": "Chile", "pe": "Perú",
+    "ve": "Venezuela", "gt": "Guatemala", "uy": "Uruguay", "ec": "Ecuador", "bo": "Bolivia", "py": "Paraguay",
+    "cu": "Cuba", "do": "República Dominicana", "hn": "Honduras", "sv": "El Salvador", "cr": "Costa Rica",
+    "pa": "Panamá", "pr": "Puerto Rico", "us": "Estados Unidos",
+}
+LATAM = {"México", "Argentina", "Nicaragua", "Colombia", "Chile", "Perú", "Venezuela", "Guatemala", "Uruguay",
+         "Ecuador", "Bolivia", "Paraguay", "Cuba", "República Dominicana", "Honduras", "El Salvador",
+         "Costa Rica", "Panamá", "Puerto Rico", "Estados Unidos", "Brasil"}
+# Palabras que en un texto en español apuntan con bastante seguridad a España
+SENALES_ESPANA = (r"espana|espanol\w*|moncloa|psoe|\bpp\b|vox|sumar|podemos|feijoo|ayuso|pedro sanchez|"
+                  r"congreso de los diputados|generalitat|xunta|junta de andalucia|lehendakari|aemet|"
+                  r"guardia civil|mossos|ertzaintza|comunidad de madrid|ayuntamiento de|euros?\b")
+# y a otros países (además de los nombres de país, que ya reconoce paises_mencionados)
+SENALES_OTROS = {
+    "Nicaragua": r"managua|murillo|ortega", "Argentina": r"kicillof|caba|conurbano|pesos argentinos",
+    "México": r"cdmx|morena|amlo|coahuila|jalisco|monterrey", "Guatemala": r"guatemalteco|sacatepequez|solola|quetzal\w*",
+    "Honduras": r"tegucigalpa|hondure\w+", "Venezuela": r"chavis\w+", "Chile": r"valparaiso|carabineros",
+}
+_RE_ESPANA = re.compile(SENALES_ESPANA)
+# Ciudades de localidades.json que también existen en América: no sirven para saber el país
+CIUDADES_AMBIGUAS = {"cordoba", "granada", "guadalajara", "leon", "merida", "valencia", "toledo", "santander",
+                     "palma", "barcelona", "santiago de compostela", "cuenca", "santa cruz de tenerife"}
+
+
+def _medios_conocidos():
+    """Dominio -> país, con los medios de fuentes.json y los que se añadan en redes.json."""
+    medios = {}
+    try:
+        with open(os.path.join(RAIZ, "fuentes.json"), encoding="utf-8") as fh:
+            for f in json.load(fh)["fuentes"]:
+                for u in f.get("feeds", []):
+                    m = re.search(r"site:([^+&]+)", u)
+                    dom = m.group(1) if m else _dominio(u)
+                    dom = re.sub(r"^(www|feeds|rss)\.", "", dom or "")
+                    if dom and "news.google" not in dom:
+                        medios[dom] = f.get("pais", "España")
+    except Exception:
+        pass
+    try:
+        for dom, pais in _leer_redes_conf().get("medios", {}).items():
+            if not dom.startswith("_"):
+                medios[dom.lower()] = pais
+    except Exception:
+        pass
+    return medios
+
+
+def _ciudades_espana():
+    try:
+        with open(os.path.join(RAIZ, "localidades.json"), encoding="utf-8") as fh:
+            locs = json.load(fh)["localidades"]
+        nombres = {sin_acentos(l["nombre"].lower()) for l in locs} - CIUDADES_AMBIGUAS
+        return re.compile(r"(?<![a-z])(?:" + "|".join(re.escape(n) for n in sorted(nombres, key=len, reverse=True)) + r")(?![a-z])")
+    except Exception:
+        return None
+
+
+def _pais_de(p, medios, re_ciudades):
+    dominios = [_dominio(e) for e in p.get("enlaces", [])]
+    if "." in p["usuario"] and not p["usuario"].endswith(".bsky.social"):
+        dominios.insert(0, p["usuario"].lower())  # cuentas con dominio propio, p. ej. europapress.es
+    for d in dominios:
+        for dom, pais in medios.items():
+            if d == dom or d.endswith("." + dom):
+                return pais
+        pais = PAIS_DOMINIO.get(d.rsplit(".", 1)[-1])
+        if pais:
+            return pais
+    t = sin_acentos(p["texto"].lower())
+    otros = [x for x in paises_mencionados(p["texto"]) if x in LATAM]
+    otros += [pais for pais, rx in SENALES_OTROS.items() if re.search(rx, t)]
+    espana = bool(_RE_ESPANA.search(t)) or bool(re_ciudades and re_ciudades.search(t))
+    if otros and not espana:
+        return otros[0]
+    if espana and not otros:
+        return "España"
+    return ""  # no se sabe
+
+
+def _poner_pais(pubs):
+    medios, re_ciudades = _medios_conocidos(), _ciudades_espana()
+    for p in pubs:
+        p["pais"] = _pais_de(p, medios, re_ciudades)
+    return pubs
+
+
 def _publicacion_bsky(p):
     autor = p.get("author") or {}
     rec = p.get("record") or {}
@@ -1014,7 +1105,7 @@ def actualizar_bluesky(ahora):
             por_cuenta[p["usuario"]] = n + 1
             elegidas.append(p)
     resultado = {"activo": True, "hashtags": conf.get("hashtags", []), "consultado": ahora.isoformat(),
-                 "publicaciones": _limpiar_publicaciones(elegidas, conf, ahora)}
+                 "publicaciones": _poner_pais(_limpiar_publicaciones(elegidas, conf, ahora))}
     with open(salida, "w", encoding="utf-8") as fh:
         json.dump(resultado, fh, ensure_ascii=False, separators=(",", ":"))
     print(f"Bluesky: {len(resultado['publicaciones'])} publicaciones")
@@ -1079,7 +1170,7 @@ def actualizar_x(ahora):
     token = os.environ.get("X_BEARER_TOKEN", "").strip()
 
     def guardar(mensaje):
-        resultado["publicaciones"] = _limpiar_publicaciones(resultado["publicaciones"], conf, ahora)
+        resultado["publicaciones"] = _poner_pais(_limpiar_publicaciones(resultado["publicaciones"], conf, ahora))
         with open(salida, "w", encoding="utf-8") as fh:
             json.dump(resultado, fh, ensure_ascii=False, separators=(",", ":"))
         print(f"X: {mensaje} ({len(resultado['publicaciones'])} publicaciones)")
