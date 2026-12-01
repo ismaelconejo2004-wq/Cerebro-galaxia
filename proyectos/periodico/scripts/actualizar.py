@@ -28,7 +28,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SALIDA = os.path.join(RAIZ, "web", "datos", "noticias.json")
 
 VENTANA_HORAS = 48          # solo noticias de las últimas 48 h
-UMBRAL_SIMILITUD = 0.36     # parecido mínimo para considerar que dos piezas cuentan lo mismo
+UMBRAL_SIMILITUD = 0.34     # parecido mínimo para considerar que dos piezas cuentan lo mismo
 MAX_SEPARACION_H = 30       # dos piezas a más de 30 h de distancia no se agrupan
 MAX_NOTICIAS = 400
 AGENTE = "Mozilla/5.0 (compatible; PeriodicoContrastado/1.0; +https://github.com/)"
@@ -73,6 +73,14 @@ def fichas(texto):
             continue
         out.append(raiz(p))
     return out
+
+
+def numeros(texto):
+    return {n.replace(",", ".") for n in re.findall(r"\d+(?:[.,]\d+)?", texto)}
+
+
+def numeros_chocan(a, b):
+    return bool(a) and bool(b) and not (a & b)
 
 
 def limpiar(s, maximo=None):
@@ -259,6 +267,7 @@ def vectorizar(piezas):
         ft = fichas(p["titulo"])
         fd = fichas(p["desc"])[:45]
         p["_ft"] = set(ft)
+        p["_num"] = numeros(p["titulo"])
         tf = {}
         for w in ft:
             tf[w] = tf.get(w, 0) + 2.0
@@ -293,7 +302,7 @@ def agrupar(piezas):
             g = grupos[gi]
             if abs((g["min"] - p["fecha"]).total_seconds()) > MAX_SEPARACION_H * 3600:
                 continue
-            if len(p["_ft"] & g["ft"]) < 2:
+            if len(p["_ft"] & g["ft"]) < 2 or numeros_chocan(p["_num"], g["num"]):
                 continue
             sim = coseno(p["_v"], g["suma"], g["norma"])
             if sim > mejor_sim:
@@ -301,7 +310,7 @@ def agrupar(piezas):
         if mejor is not None and mejor_sim >= UMBRAL_SIMILITUD:
             g = grupos[mejor]
         else:
-            g = {"piezas": [], "suma": {}, "norma": 0.0, "ft": set(), "min": p["fecha"]}
+            g = {"piezas": [], "suma": {}, "norma": 0.0, "ft": set(), "num": set(), "min": p["fecha"]}
             grupos.append(g)
             mejor = len(grupos) - 1
         g["piezas"].append(p)
@@ -310,12 +319,13 @@ def agrupar(piezas):
             g["suma"][w] = g["suma"].get(w, 0.0) + x
         g["norma"] = math.sqrt(sum(x * x for x in g["suma"].values()))
         g["ft"] |= p["_ft"]
+        g["num"] |= p["_num"]
         for w in p["_ft"]:
             indice.setdefault(w, set()).add(mejor)
     return fusionar(grupos)
 
 
-UMBRAL_FUSION = 0.45  # dos grupos tan parecidos son el mismo hecho contado en dos tandas
+UMBRAL_FUSION = 0.40  # dos grupos tan parecidos son el mismo hecho contado en dos tandas
 
 
 def fusionar(grupos):
@@ -329,7 +339,7 @@ def fusionar(grupos):
             if not a["piezas"]:
                 continue
             for b in multi[i + 1:]:
-                if not b["piezas"] or len(a["ft"] & b["ft"]) < 3:
+                if not b["piezas"] or len(a["ft"] & b["ft"]) < 3 or numeros_chocan(a["num"], b["num"]):
                     continue
                 if abs((a["min"] - b["min"]).total_seconds()) > MAX_SEPARACION_H * 3600:
                     continue
@@ -340,6 +350,7 @@ def fusionar(grupos):
                         a["suma"][w] = a["suma"].get(w, 0.0) + x
                     a["norma"] = math.sqrt(sum(x * x for x in a["suma"].values()))
                     a["ft"] |= b["ft"]
+                    a["num"] |= b["num"]
                     a["min"] = min(a["min"], b["min"])
                     b["piezas"] = []
                     cambiado = True
