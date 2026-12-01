@@ -23,16 +23,20 @@ prioridad: media
 | 2026-12-02 | Público: 17-22 años (2.º Bachillerato y universidad), enfoque España (EBAU/PAU, castellano y catalán) | Los rivales son genéricos y en inglés |
 | 2026-12-02 | Drive con el selector oficial de Google (el estudiante elige los archivos) | Sin auditorías de Google y más privado |
 | 2026-12-02 | Correo del profe por una dirección de reenvío propia, no leyendo Gmail | Leer Gmail obliga a una auditoría de seguridad anual de miles de euros |
-| 2026-12-02 | WhatsApp vía "Compartir con la app" del móvil | WhatsApp no deja leer grupos desde otras apps |
+| 2026-12-02 | WhatsApp, fuera por ahora | Decisión de Ismael: no es prioritario; WhatsApp además no deja leer grupos desde otras apps |
 | 2026-12-02 | Fuera de la primera versión: escritura a mano, bloqueo del móvil, Classroom | Caros de hacer y otras apps ya los cubren |
+| 2026-12-02 | Diferencia frente a NotebookLM/Quizlet: "te lleva hasta el examen" (plan + repaso + avisos) y enfoque España | Generar tarjetas con IA ya no diferencia |
+| 2026-12-02 | Precio: gratis + ~3,99 €/mes estudiante + pase de exámenes ~6 € | Aprobado por Ismael; a validar con estudiantes |
+| 2026-12-02 | Primera versión con 9 pantallas: Primer minuto, Hoy, Asignatura, Añadir material, Apunte limpio + tutor, Tarjetas y test creados, Repaso, Examen y plan, Modo foco | Cubren todos los requisitos 🟢 |
 
 ## ✅ Próximos pasos
 - [x] Identificar requisitos a partir del perfil de usuario → [[requisitos-app-estudio]] (2026-12-02)
-- [ ] Revisar la lista de requisitos y marcar si cambia alguna prioridad
+- [x] Revisar la lista de requisitos y marcar si cambia alguna prioridad (2026-12-02)
+- [x] Proponer las pantallas de la primera versión (2026-12-02): https://claude.ai/artifact/119TXwmCVyakEx2hEQTmRR
+- [ ] Revisar las pantallas y pedir cambios
 - [ ] Hablar con 5-10 estudiantes (amigos, hermanos, compañeros) y validar los 3 dolores principales
 - [ ] Probar NotebookLM y Quizlet una tarde para ver qué hacen bien y qué falta
-- [ ] Ponerle nombre a la app
-- [ ] Diseñar las pantallas de la primera versión
+- [ ] Ponerle nombre a la app (en las pantallas aparece como [Nombre])
 - [ ] Construir la primera versión (solo requisitos 🟢)
 
 ## 🔗 Relacionado

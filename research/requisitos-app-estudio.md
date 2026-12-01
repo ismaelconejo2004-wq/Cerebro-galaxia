@@ -25,7 +25,7 @@ Prioridad: **🟢 Imprescindible (primera versión)** · **🟡 Segunda versión
 | Traer los PDFs del profesor que llegan por Gmail | 🟡 | **Ojo:** leer el Gmail de alguien exige pasar una auditoría de seguridad de Google que cuesta miles de euros al año. Alternativa gratis: cada estudiante tiene **una dirección de reenvío propia** (p. ej. `ismael@buzon.app`); reenvía el correo del profe y los adjuntos aparecen en la asignatura. Lo mismo vale para Outlook del instituto/universidad |
 | Sincronizar exámenes y entregas con Google Calendar | 🟡 | Que las fechas de la app aparezcan en el calendario que ya miran |
 | Importar tareas y materiales de Google Classroom | ⚪ | Muy útil en Bachillerato, pero muchos centros bloquean apps externas en las cuentas del colegio |
-| Recibir cosas desde WhatsApp | 🟢 | WhatsApp no deja que otras apps lean los grupos. Solución: botón **"Compartir → App de estudio"** del móvil (foto, PDF o mensaje con una fecha) |
+| Recibir cosas desde WhatsApp | ⚪ | Descartado por ahora (decisión 2026-12-02). Si vuelve: botón **"Compartir → App de estudio"** del móvil, porque WhatsApp no deja leer grupos |
 
 ### 1. Organización (todo en un sitio)
 | Requisito | Prioridad |
