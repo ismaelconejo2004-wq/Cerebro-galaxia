@@ -24,6 +24,9 @@ prioridad: media
 | 2026-12-01 | Actualización con GitHub Actions y publicación en GitHub Pages | Gratis y sin servidor propio |
 | 2026-12-01 | Actualización en cadena (cada ejecución lanza la siguiente a los ~10 min) con el reloj de GitHub cada 15 min como respaldo | El reloj de GitHub no lanzó ninguna ejecución en 8 horas y la web quedó desfasada |
 | 2026-12-01 | Medios de otros países leídos por RSS y traducidos con el traductor público de Google; se descartan los titulares que no se logran traducir | Contrastar con prensa internacional sin mostrar titulares en otros idiomas; al abrir una noticia se ve el titular original |
+| 2026-12-01 | Medios con RSS abandonado o roto (EFE, RTVE, WSJ, Corriere, Telegraph) se leen vía Google News filtrando por su web | Sus RSS daban error o noticias de 2022-2025 |
+| 2026-12-01 | Archivo de 30 días guardado en la propia web publicada (se descarga, se añade hoy y se vuelve a publicar) | Gratis y sin base de datos; si no se puede descargar, se cancela esa actualización para no perderlo |
+| 2026-12-01 | Avisos sin servidor: comprobación periódica del navegador (Android/Chrome) o con la app abierta | Los avisos "push" de verdad necesitan un servidor propio |
 | 2026-12-01 | Ámbitos: Mundo (internacional o sin medios españoles), España y comarca (14 comarcas catalanas) | Las tres escalas que pidió Ismael; la comarca junta la prensa de la comarca y la de sus pueblos |
 | 2026-12-01 | Rediseño: fondo negro, tipografía de prensa clásica, filetes finos, sin bordes redondeados ni colores llamativos | Estética seria y formal; se avisa en la cabecera si la edición tiene más de 90 min |
 | 2026-12-01 | Niveles: Contrastada (3+ medios), 2 medios, Una fuente | Regla simple y comprensible |
@@ -41,6 +44,8 @@ prioridad: media
 - [x] Rediseño negro y formal + actualización automática en cadena (2026-12-01)
 - [x] Botón "Actualizar ahora" con aviso claro y fotos para todas las noticias (2026-12-01)
 - [x] Pestañas Mundo y España, 21 medios de otros países traducidos, filtro por país y noticias por comarca (2026-12-01)
+- [x] Las 10 mejoras: EFE y RTVE recuperadas, cabecera compacta, Lo esencial, etiqueta Traducido, portadas tipográficas, orientación de medios extranjeros (+7 medios de centro-derecha/derecha), letra más grande, comarcas filtradas, archivo de 30 días y avisos (2026-12-01)
+- [ ] Probar los avisos con la app instalada en el móvil
 - [ ] Comprobar en un par de días que la web se actualiza sola sin saltos (mirar "Actualizado hace…" en la cabecera)
 
 ## 📂 Dónde está
