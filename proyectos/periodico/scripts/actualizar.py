@@ -520,6 +520,10 @@ def generar_local(ahora):
     if fallos and len(fallos) == len(locs):
         print("Local: no se pudo leer ninguna localidad; se mantiene la edición anterior.", fallos[:3])
         return
+    try:
+        completar_imagenes([n for l in salida for n in l["noticias"]], 40)
+    except Exception as e:
+        print("Imágenes locales: no se pudieron completar:", e)
     with open(SALIDA_LOCAL, "w", encoding="utf-8") as fh:
         json.dump({"generado": ahora.isoformat(), "localidades": salida}, fh, ensure_ascii=False, separators=(",", ":"))
     total = sum(len(l["noticias"]) for l in salida)
@@ -527,6 +531,57 @@ def generar_local(ahora):
     if "--informe" in sys.argv:
         for l in [l for l in salida if l["destacada"]] + salida[10:13]:
             print(f"  {l['nombre']}: " + " | ".join(f"[{n['n_fuentes']}] {n['titulo'][:70]} ({n['cobertura'][0]['fuente']})" for n in l["noticias"][:4]))
+
+
+
+
+# ---------------------------------------------------------------- imágenes que faltan
+
+RE_OG = [
+    re.compile(r'<meta[^>]+(?:property|name)=["\'](?:og:image(?::secure_url)?|twitter:image(?::src)?)["\'][^>]*?content=["\']([^"\']+)["\']', re.I),
+    re.compile(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]*?(?:property|name)=["\'](?:og:image(?::secure_url)?|twitter:image(?::src)?)["\']', re.I),
+]
+
+
+def imagen_de_pagina(url):
+    """Lee solo el principio de la página del medio y saca su imagen de portada (og:image)."""
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": AGENTE, "Accept": "text/html,*/*"})
+        with urllib.request.urlopen(req, timeout=8) as r:
+            texto = r.read(250_000).decode("utf-8", "replace")
+        for patron in RE_OG:
+            m = patron.search(texto)
+            if m:
+                img = urllib.parse.urljoin(url, html.unescape(m.group(1).strip()))
+                if img.startswith("https://"):
+                    return img
+    except Exception:
+        pass
+    return ""
+
+
+def completar_imagenes(noticias, maximo=60):
+    """A las noticias sin foto les busca la de la página del primer medio que la cuenta."""
+    pendientes = []
+    for n in noticias:
+        if n.get("imagen"):
+            continue
+        for c in n.get("cobertura", []):
+            url = c.get("enlace", "")
+            if url.startswith("https://") and "news.google.com" not in url:
+                pendientes.append((n, url))
+                break
+    pendientes = pendientes[:maximo]
+    if not pendientes:
+        return
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        imgs = list(ex.map(lambda t: imagen_de_pagina(t[1]), pendientes))
+    puestas = 0
+    for (n, _), img in zip(pendientes, imgs):
+        if img:
+            n["imagen"] = img
+            puestas += 1
+    print(f"Imágenes: {puestas}/{len(pendientes)} recuperadas de las páginas de los medios")
 
 
 # ---------------------------------------------------------------- principal
@@ -568,6 +623,11 @@ def main():
     noticias = [construir_noticia(g, fuentes, ahora) for g in grupos]
     noticias.sort(key=lambda n: n["puntuacion"], reverse=True)
     noticias = noticias[:MAX_NOTICIAS]
+    if not carpeta_local:
+        try:
+            completar_imagenes(noticias)
+        except Exception as e:  # las fotos son un extra: nunca deben impedir publicar
+            print("Imágenes: no se pudieron completar:", e)
 
     resultado = {
         "generado": ahora.isoformat(),
