@@ -24,6 +24,8 @@ prioridad: media
 | 2026-12-01 | Actualización con GitHub Actions cada 30 min y publicación en GitHub Pages | Gratis y sin servidor propio |
 | 2026-12-01 | Niveles: Contrastada (3+ medios), 2 medios, Una fuente | Regla simple y comprensible |
 | 2026-12-01 | Titular tomado de agencia o medio público si existe | Suelen ser los titulares más neutros |
+| 2026-12-01 | Noticias locales ("Mi zona") desde prensa local vía Google News y salas de prensa de ayuntamientos, no desde X/Instagram | X e Instagram no permiten leer publicaciones gratis; se enlazan sus perfiles y búsquedas |
+| 2026-12-01 | Localidades destacadas: El Prat de Llobregat, Barcelona, Mataró (+ capitales de provincia) | Las que sigue Ismael; se añaden en localidades.json |
 
 ## ✅ Próximos pasos
 - [x] Publicar la app (2026-12-01): https://ismaelconejo2004-wq.github.io/Cerebro-galaxia/
@@ -31,6 +33,7 @@ prioridad: media
 - [ ] Instalar la app en el móvil
 - [ ] Añadir más medios de izquierda/centro-izquierda para equilibrar (Público, El Periódico y CNN no dejan leer su RSS)
 - [ ] Mejorar la sección asignada a algunas noticias
+- [x] Rediseño de la interfaz y pestaña Mi zona (2026-12-01)
 
 ## 📂 Dónde está
 - Código: `proyectos/periodico/` (lista de medios en `fuentes.json`)
