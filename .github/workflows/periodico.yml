@@ -1,11 +1,22 @@
-# Periódico contrastado: cada 30 minutos lee los medios, agrupa y contrasta
-# las noticias y publica la app en GitHub Pages.
+# Periódico contrastado: lee los medios, agrupa y contrasta las noticias y
+# publica la app en GitHub Pages.
+#
+# Cómo se mantiene al día SOLO:
+#  1) Cadena: al terminar, cada ejecución espera unos minutos y lanza la siguiente.
+#     (El reloj "cron" de GitHub es poco fiable: a veces tarda horas o se salta ejecuciones.)
+#  2) Respaldo: el reloj cron de GitHub, cada 15 minutos. Si la cadena se rompe,
+#     la siguiente ejecución del reloj la vuelve a arrancar.
 name: Periódico - actualizar noticias
 
 on:
   schedule:
-    - cron: "7,37 * * * *"   # cada 30 minutos
-  workflow_dispatch:          # botón "Run workflow" para actualizar a mano
+    - cron: "4,19,34,49 * * * *"   # cada 15 minutos (respaldo)
+  workflow_dispatch:                # botón "Run workflow" para actualizar a mano
+    inputs:
+      encadenada:
+        description: "Uso interno: la lanza la ejecución anterior"
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -17,14 +28,13 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: periodico
-  cancel-in-progress: false
-
 jobs:
   actualizar:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    concurrency:
+      group: periodico
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.publicar.outputs.page_url }}
@@ -52,3 +62,35 @@ jobs:
       - name: Publicar
         id: publicar
         uses: actions/deploy-pages@v4
+
+  # Programa la siguiente actualización (se ejecute bien o mal la anterior)
+  encadenar:
+    needs: actualizar
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: write
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: ¿Hace falta encadenar?
+        id: decidir
+        run: |
+          # Si ya hay otra ejecución viva, ella se ocupa de seguir la cadena (evita duplicarla).
+          # Las lanzadas por la propia cadena siempre continúan.
+          if [ "${{ github.event.inputs.encadenada }}" = "true" ]; then
+            echo "seguir=si" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          otras=$(gh api "repos/$GH_REPO/actions/workflows/periodico.yml/runs?per_page=30" \
+            --jq "[.workflow_runs[] | select(.id != ${{ github.run_id }}) | select(.status==\"in_progress\" or .status==\"queued\")] | length")
+          echo "Otras ejecuciones activas: $otras"
+          if [ "$otras" = "0" ]; then echo "seguir=si" >> "$GITHUB_OUTPUT"; else echo "seguir=no" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Esperar y lanzar la siguiente actualización
+        if: steps.decidir.outputs.seguir == 'si'
+        run: |
+          sleep 540
+          gh workflow run periodico.yml --ref main -f encadenada=true
