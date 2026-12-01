@@ -5,12 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Diario Contrastado</title>
 <meta name="description" content="Las noticias del día, agrupadas y contrastadas entre medios fiables de todo el espectro, y lo que pasa en tu ciudad.">
-<meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#131417" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Contrastado">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="iconos/icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="iconos/icono-180.png">
@@ -30,6 +29,7 @@
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
       </button>
     </div>
+    <p class="cabecera-lema">Los hechos, contrastados entre medios de todo el espectro</p>
     <p class="estado" id="estado" role="status"><span class="punto-vivo" aria-hidden="true"></span><span id="estado-texto">Cargando las noticias…</span></p>
   </div>
 </header>
@@ -74,7 +74,7 @@
   <section id="vista-medios" class="vista" hidden>
     <article class="ficha">
       <h2 class="ficha-titulo">Cómo se contrasta cada noticia</h2>
-      <p>Cada 30 minutos el periódico lee las portadas de medios y agencias de referencia. Cuando varios medios publican el mismo hecho, se agrupan en una sola noticia y verás cuántos medios independientes lo cuentan:</p>
+      <p>Cada pocos minutos, el periódico lee las portadas de medios y agencias de referencia. Cuando varios medios publican el mismo hecho, se agrupan en una sola noticia y verás cuántos medios independientes lo cuentan:</p>
       <ul class="leyenda">
         <li><span class="sello sello-contrastada">Contrastada</span><span>La cuentan 3 medios o más.</span></li>
         <li><span class="sello sello-confirmada">2 medios</span><span>La cuentan dos medios.</span></li>

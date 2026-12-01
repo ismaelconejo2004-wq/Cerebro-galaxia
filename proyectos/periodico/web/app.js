@@ -216,7 +216,10 @@
     var e = $("estado");
     e.classList.remove("error");
     var ok = datos.fuentes.filter(function (f) { return f.ok; }).length;
-    $("estado-texto").textContent = "Actualizado " + haceCuanto(datos.generado) + " · " + ok + " medios consultados";
+    // Si la edición tiene más de 90 minutos, se avisa con claridad en lugar de aparentar que está al día
+    var antigua = Date.now() - new Date(datos.generado).getTime() > 90 * 60 * 1000;
+    e.classList.toggle("antigua", antigua);
+    $("estado-texto").textContent = (antigua ? "Edición antigua · " : "Actualizado ") + haceCuanto(datos.generado) + " · " + ok + " medios consultados";
   }
 
   // ---------------------------------------------------------------- mi zona
