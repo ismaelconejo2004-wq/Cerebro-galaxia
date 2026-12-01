@@ -40,6 +40,9 @@ jobs:
       - name: Leer medios y contrastar noticias
         run: python3 proyectos/periodico/scripts/actualizar.py --informe
 
+      - name: Marcar la versión (para que el móvil no mezcle versiones)
+        run: sed -i "s/__VERSION__/${GITHUB_SHA::7}/g" proyectos/periodico/web/index.html proyectos/periodico/web/sw.js
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
