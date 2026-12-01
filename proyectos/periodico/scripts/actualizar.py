@@ -417,6 +417,15 @@ def main():
         json.dump(resultado, fh, ensure_ascii=False, separators=(",", ":"))
     niveles = {k: sum(1 for n in noticias if n["nivel"] == k) for k in ("contrastada", "confirmada", "unica")}
     print(f"{len(piezas)} piezas -> {len(noticias)} noticias {niveles}")
+    if "--informe" in sys.argv:  # para revisar a mano cómo se agrupan
+        print("\n=== Noticias con varios medios ===")
+        for n in [n for n in noticias if n["n_fuentes"] > 1][:30]:
+            print(f"[{n['n_fuentes']}] {n['seccion']} | {n['titulo']}")
+            for c in n["cobertura"]:
+                print(f"     - {c['fuente']}: {c['titulo']}")
+        print("\n=== Noticias de una sola fuente (más recientes) ===")
+        for n in sorted([n for n in noticias if n["n_fuentes"] == 1], key=lambda n: n["ultima"], reverse=True)[:60]:
+            print(f"  {n['cobertura'][0]['fuente']}: {n['titulo']}")
 
 
 if __name__ == "__main__":

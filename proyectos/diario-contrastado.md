@@ -4,7 +4,7 @@ fecha-inicio: 2026-12-01
 fecha-objetivo: 
 prioridad: media
 ---
-# Periódico virtual imparcial
+# Diario Contrastado (periódico virtual imparcial)
 
 ## 📝 Descripción
 **Qué es:** "Diario Contrastado", una app para el móvil (se instala desde el navegador en la pantalla de inicio) que cada 30 minutos lee las noticias de unos 20 medios y agencias fiables de distinto signo, agrupa las que cuentan el mismo hecho y marca cuántos medios lo confirman.

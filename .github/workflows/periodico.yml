@@ -38,7 +38,7 @@ jobs:
           python-version: "3.12"
 
       - name: Leer medios y contrastar noticias
-        run: python3 proyectos/periodico/scripts/actualizar.py
+        run: python3 proyectos/periodico/scripts/actualizar.py --informe
 
       - uses: actions/configure-pages@v5
 
