@@ -23,6 +23,8 @@ prioridad: media
 | 2026-12-01 | Fuentes por RSS oficial de cada medio | Es la vía que los medios ofrecen para esto; fiable y gratuita |
 | 2026-12-01 | Actualización con GitHub Actions y publicación en GitHub Pages | Gratis y sin servidor propio |
 | 2026-12-01 | Actualización en cadena (cada ejecución lanza la siguiente a los ~10 min) con el reloj de GitHub cada 15 min como respaldo | El reloj de GitHub no lanzó ninguna ejecución en 8 horas y la web quedó desfasada |
+| 2026-12-01 | Medios de otros países leídos por RSS y traducidos con el traductor público de Google; se descartan los titulares que no se logran traducir | Contrastar con prensa internacional sin mostrar titulares en otros idiomas; al abrir una noticia se ve el titular original |
+| 2026-12-01 | Ámbitos: Mundo (internacional o sin medios españoles), España y comarca (14 comarcas catalanas) | Las tres escalas que pidió Ismael; la comarca junta la prensa de la comarca y la de sus pueblos |
 | 2026-12-01 | Rediseño: fondo negro, tipografía de prensa clásica, filetes finos, sin bordes redondeados ni colores llamativos | Estética seria y formal; se avisa en la cabecera si la edición tiene más de 90 min |
 | 2026-12-01 | Niveles: Contrastada (3+ medios), 2 medios, Una fuente | Regla simple y comprensible |
 | 2026-12-01 | Titular tomado de agencia o medio público si existe | Suelen ser los titulares más neutros |
@@ -38,6 +40,7 @@ prioridad: media
 - [x] Rediseño de la interfaz y pestaña Mi zona (2026-12-01)
 - [x] Rediseño negro y formal + actualización automática en cadena (2026-12-01)
 - [x] Botón "Actualizar ahora" con aviso claro y fotos para todas las noticias (2026-12-01)
+- [x] Pestañas Mundo y España, 21 medios de otros países traducidos, filtro por país y noticias por comarca (2026-12-01)
 - [ ] Comprobar en un par de días que la web se actualiza sola sin saltos (mirar "Actualizado hace…" en la cabecera)
 
 ## 📂 Dónde está
