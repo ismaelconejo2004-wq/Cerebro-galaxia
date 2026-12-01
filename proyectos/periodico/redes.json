@@ -4,6 +4,10 @@
   "idioma": "es",
   "guardar_horas": 48,
   "max_mostradas": 40,
+  "_nota_ruido": "Para quitar relleno: se descartan las publicaciones con menos de 'min_letras' letras de texto real (sin etiquetas ni enlaces), las que enlazan a 'dominios_excluidos' (directos, blogs, acortadores) y las de 'cuentas_excluidas'. Si varias cuentas publican lo mismo, se muestra una vez y se dice quién más lo publicó.",
+  "min_letras": 40,
+  "dominios_excluidos": ["twitch.tv", "blogspot.com", "tinyurl.com", "bit.ly", "bloguers.net", "youtube.com", "youtu.be", "tiktok.com", "instagram.com", "facebook.com", "spotify.com"],
+  "cuentas_excluidas": [],
   "bluesky": {
     "por_etiqueta": 50,
     "max_por_cuenta": 3

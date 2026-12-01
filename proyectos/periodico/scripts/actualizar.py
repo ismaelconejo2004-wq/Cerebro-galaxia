@@ -897,6 +897,45 @@ def _limpiar_publicaciones(pubs, conf, ahora):
     return pubs[:conf.get("max_mostradas", 40)]
 
 
+def _dominio(url):
+    try:
+        return urllib.parse.urlparse(url).hostname.lower().removeprefix("www.")
+    except Exception:
+        return ""
+
+
+def _letras_utiles(texto):
+    """Cuántas letras tiene el texto sin etiquetas, enlaces ni emojis."""
+    t = re.sub(r"#\w+|https?://\S+|www\.\S+|\S+\.(?:com|es|net|org)/\S*", " ", texto)
+    return sum(1 for c in t if c.isalpha())
+
+
+def _quitar_ruido(pubs, conf):
+    """Quita publicaciones de relleno y junta las repetidas (mismo enlace o mismo texto)."""
+    excl_dom = {d.lower().removeprefix("www.") for d in conf.get("dominios_excluidos", [])}
+    excl_cuentas = {c.lower().lstrip("@") for c in conf.get("cuentas_excluidas", [])}
+    minimo = conf.get("min_letras", 40)
+    limpias, por_clave = [], {}
+    # de la más antigua a la más nueva: si se repite, se queda la primera que lo publicó
+    for p in sorted(pubs, key=lambda p: p.get("fecha", "")):
+        if p["usuario"].lower() in excl_cuentas or _letras_utiles(p["texto"]) < minimo:
+            continue
+        doms = [_dominio(e) for e in p.get("enlaces", [])]
+        if any(d == x or d.endswith("." + x) for d in doms for x in excl_dom):
+            continue
+        claves = {"t:" + sin_acentos(re.sub(r"[^\w]+", " ", p["texto"].lower())).strip()[:70]}
+        claves |= {"e:" + e.split("?")[0].rstrip("/") for e in p.get("enlaces", [])}
+        original = next((por_clave[c] for c in claves if c in por_clave), None)
+        if original is not None:
+            if p["usuario"] != original["usuario"] and p["usuario"] not in original.setdefault("tambien", []):
+                original["tambien"].append(p["usuario"])
+            continue
+        limpias.append(p)
+        for c in claves:
+            por_clave[c] = p
+    return limpias
+
+
 def _publicacion_bsky(p):
     autor = p.get("author") or {}
     rec = p.get("record") or {}
@@ -966,8 +1005,8 @@ def actualizar_bluesky(ahora):
         with open(salida, "w", encoding="utf-8") as fh:
             json.dump(previo, fh, ensure_ascii=False, separators=(",", ":"))
         return print("Bluesky: sin respuesta; se mantiene la edición anterior")
-    # que ninguna cuenta acapare el apartado
-    lista = sorted(pubs.values(), key=lambda p: leer_fecha(p["fecha"]) or ahora, reverse=True)
+    # fuera el relleno y las repetidas; y que ninguna cuenta acapare el apartado
+    lista = sorted(_quitar_ruido(pubs.values(), conf), key=lambda p: leer_fecha(p["fecha"]) or ahora, reverse=True)
     por_cuenta, elegidas = {}, []
     for p in lista:
         n = por_cuenta.get(p["usuario"], 0)
@@ -1078,7 +1117,7 @@ def actualizar_x(ahora):
     usuarios = {u["id"]: u for u in (d.get("includes") or {}).get("users", [])}
     nuevas = [x for x in (_publicacion_x(p, usuarios) for p in d.get("data", [])) if x]
     vistos = set(ids_previos)
-    nuevas = [p for p in nuevas if p["id"] not in vistos]
+    nuevas = _quitar_ruido([p for p in nuevas if p["id"] not in vistos], conf)
     resultado["publicaciones"] = nuevas + resultado["publicaciones"]
     resultado["consultado"] = ahora.isoformat()
     guardar(f"{len(nuevas)} nuevas leídas")

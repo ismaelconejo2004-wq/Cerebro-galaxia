@@ -629,6 +629,10 @@
     var original = enlaceSeguro(p.enlace);
     if (original) fuente.appendChild(enlaceExterno(null, "Ver publicación original", original));
     art.appendChild(fuente);
+    if (p.tambien && p.tambien.length) {
+      art.appendChild(el("p", "post-x-metricas", "También lo publicaron: " + p.tambien.slice(0, 5).map(function (u) { return "@" + u; }).join(", ") +
+        (p.tambien.length > 5 ? " y " + (p.tambien.length - 5) + " más" : "")));
+    }
     if (p.me_gusta || p.reposts) {
       art.appendChild(el("p", "post-x-metricas", p.me_gusta + " me gusta · " + p.reposts + " compartidos (que algo se comparta mucho no lo hace cierto)"));
     }
