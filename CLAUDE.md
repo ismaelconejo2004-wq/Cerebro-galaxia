@@ -55,5 +55,35 @@ Las plantillas usan variables de Obsidian (`{{title}}`, `{{date:YYYY-MM-DD}}`). 
 - No toques .obsidian/ ni los archivos binarios (imágenes, pdf, sprites) sin que lo pida.
 - proyectos/Proyecto DQ/ es una carpeta de recursos (sprites, pdf) anterior a este sistema: no la reorganices sin preguntar.
 
+## Código del juego del Quijote y GitHub
+El usuario no tiene conocimientos de programación: explica todo en lenguaje sencillo, sin jerga, y evita pedirle decisiones técnicas (decide tú con criterio y cuéntale el resultado en pocas palabras).
+
+Reglas para cualquier cambio de código del juego (repositorio de GitHub: `origin` → https://github.com/ismaelconejo2004-wq/Cerebro-galaxia.git):
+- **Un commit nuevo por cada actualización** de código. Mensaje claro y en español, describiendo qué cambió. Nunca juntes cambios sin relación en un mismo commit.
+- **Siempre en `main`.** No crees ramas nuevas (branches), ni worktrees, ni pull requests. Si la rama actual no es `main`, cámbiate a `main` antes de empezar.
+- **Parte siempre de la última versión:** antes de tocar nada, ejecuta `git pull origin main` para traer lo más reciente de GitHub. Si hay conflictos, resuélvelos tú y explícale al usuario qué pasó en simple.
+- **Termina siempre con `git push origin main`** para que GitHub quede actualizado, y confirma al usuario que se subió.
+- Nunca uses `git push --force`, `git reset --hard` ni borres historial sin preguntar.
+- No incluyas en commits `.obsidian/workspace.json` ni archivos con claves o contraseñas (.env, etc.).
+- Al acabar, avisa al usuario de forma breve: qué se cambió, que se creó el commit y que ya está en GitHub.
+
 ## Skills de la bóveda (.claude/skills/)
 vault-captura (apuntar rápido) · vault-diario (nota del día) · vault-inbox (procesar inbox/) · vault-nota (crear notas con plantilla) · vault-proyecto (proyectos) · vault-buscar (consultar) · vault-revision-semanal · vault-mantenimiento (auditoría).
+
+
+Cómo repartir el trabajo entre subagentes
+
+Para ahorrar cuota, delega según la dificultad:
+
+- **explorador** (Haiku): buscar en el código, localizar archivos, resumir cómo está organizado algo.
+- **verificador** (Haiku): ejecutar tests, lint y build después de cada cambio.
+- **programador** (Sonnet): implementar tareas claras y bien definidas.
+- **arquitecto** (Opus): planificar funcionalidades nuevas, decisiones técnicas importantes y bugs difíciles tras varios intentos fallidos.
+
+Flujo habitual para una funcionalidad nueva:
+1. explorador → entender el código existente.
+2. arquitecto → plan (solo si la tarea es grande o hay decisiones de diseño).
+3. programador → implementar paso a paso.
+4. verificador → comprobar que todo funciona.
+
+Para preguntas rápidas o cambios de una línea, no lances subagentes: hazlo directamente.
