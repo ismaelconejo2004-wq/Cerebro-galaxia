@@ -3,11 +3,12 @@
   "fuentes": [
     {
       "id": "efe",
+      "google_news": true,
       "nombre": "Agencia EFE",
       "tipo": "agencia",
       "orientacion": "centro",
       "feeds": [
-        "https://efe.com/feed/"
+        "https://news.google.com/rss/search?q=site:efe.com+when:1d&hl=es&gl=ES&ceid=ES:es"
       ]
     },
     {
@@ -148,7 +149,7 @@
       "id": "bbc",
       "nombre": "BBC News",
       "tipo": "publico",
-      "orientacion": "internacional",
+      "orientacion": "centro",
       "pais": "Reino Unido",
       "idioma": "en",
       "titularidad": "Medio público",
@@ -160,7 +161,7 @@
       "id": "guardian",
       "nombre": "The Guardian",
       "tipo": "internacional",
-      "orientacion": "internacional",
+      "orientacion": "centro-izquierda",
       "pais": "Reino Unido",
       "idioma": "en",
       "feeds": [
@@ -171,7 +172,7 @@
       "id": "nytimes",
       "nombre": "The New York Times",
       "tipo": "internacional",
-      "orientacion": "internacional",
+      "orientacion": "centro-izquierda",
       "pais": "Estados Unidos",
       "idioma": "en",
       "feeds": [
@@ -182,7 +183,7 @@
       "id": "wapo",
       "nombre": "The Washington Post",
       "tipo": "internacional",
-      "orientacion": "internacional",
+      "orientacion": "centro-izquierda",
       "pais": "Estados Unidos",
       "idioma": "en",
       "feeds": [
@@ -193,7 +194,7 @@
       "id": "npr",
       "nombre": "NPR",
       "tipo": "internacional",
-      "orientacion": "internacional",
+      "orientacion": "centro-izquierda",
       "pais": "Estados Unidos",
       "idioma": "en",
       "feeds": [
@@ -216,7 +217,7 @@
       "id": "spiegel",
       "nombre": "Der Spiegel",
       "tipo": "internacional",
-      "orientacion": "internacional",
+      "orientacion": "centro-izquierda",
       "pais": "Alemania",
       "idioma": "en",
       "feeds": [
@@ -227,7 +228,7 @@
       "id": "lemonde",
       "nombre": "Le Monde",
       "tipo": "internacional",
-      "orientacion": "internacional",
+      "orientacion": "centro-izquierda",
       "pais": "Francia",
       "idioma": "fr",
       "feeds": [
@@ -238,7 +239,7 @@
       "id": "rfi",
       "nombre": "RFI",
       "tipo": "publico",
-      "orientacion": "internacional",
+      "orientacion": "centro",
       "pais": "Francia",
       "idioma": "en",
       "titularidad": "Medio público",
@@ -250,7 +251,7 @@
       "id": "ansa",
       "nombre": "ANSA",
       "tipo": "agencia",
-      "orientacion": "internacional",
+      "orientacion": "centro",
       "pais": "Italia",
       "idioma": "en",
       "feeds": [
@@ -285,7 +286,7 @@
       "id": "scmp",
       "nombre": "South China Morning Post",
       "tipo": "internacional",
-      "orientacion": "internacional",
+      "orientacion": "centro",
       "pais": "Hong Kong",
       "idioma": "en",
       "feeds": [
@@ -296,7 +297,7 @@
       "id": "japantimes",
       "nombre": "The Japan Times",
       "tipo": "internacional",
-      "orientacion": "internacional",
+      "orientacion": "centro",
       "pais": "Japón",
       "idioma": "en",
       "feeds": [
@@ -307,7 +308,7 @@
       "id": "toi",
       "nombre": "The Times of India",
       "tipo": "internacional",
-      "orientacion": "internacional",
+      "orientacion": "centro",
       "pais": "India",
       "idioma": "en",
       "feeds": [
@@ -318,7 +319,7 @@
       "id": "timesofisrael",
       "nombre": "The Times of Israel",
       "tipo": "internacional",
-      "orientacion": "internacional",
+      "orientacion": "centro",
       "pais": "Israel",
       "idioma": "en",
       "feeds": [
@@ -329,7 +330,7 @@
       "id": "abcau",
       "nombre": "ABC News Australia",
       "tipo": "publico",
-      "orientacion": "internacional",
+      "orientacion": "centro",
       "pais": "Australia",
       "idioma": "en",
       "titularidad": "Medio público",
@@ -341,7 +342,7 @@
       "id": "cbc",
       "nombre": "CBC News",
       "tipo": "publico",
-      "orientacion": "internacional",
+      "orientacion": "centro",
       "pais": "Canadá",
       "idioma": "en",
       "titularidad": "Medio público",
@@ -353,7 +354,7 @@
       "id": "g1",
       "nombre": "G1 (Globo)",
       "tipo": "internacional",
-      "orientacion": "internacional",
+      "orientacion": "centro",
       "pais": "Brasil",
       "idioma": "pt",
       "feeds": [
@@ -364,7 +365,7 @@
       "id": "clarin",
       "nombre": "Clarín",
       "tipo": "internacional",
-      "orientacion": "internacional",
+      "orientacion": "centro-derecha",
       "pais": "Argentina",
       "idioma": "es",
       "feeds": [
@@ -375,11 +376,89 @@
       "id": "infobae",
       "nombre": "Infobae",
       "tipo": "internacional",
-      "orientacion": "internacional",
+      "orientacion": "centro-derecha",
       "pais": "Argentina",
       "idioma": "es",
       "feeds": [
         "https://www.infobae.com/arc/outboundfeeds/rss/"
+      ]
+    },
+    {
+      "id": "rtve",
+      "nombre": "RTVE",
+      "tipo": "publico",
+      "orientacion": "centro",
+      "pais": "España",
+      "idioma": "es",
+      "titularidad": "Medio público",
+      "feeds": [
+        "https://api2.rtve.es/rss/temas_noticias.xml"
+      ]
+    },
+    {
+      "id": "telegraph",
+      "nombre": "The Telegraph",
+      "tipo": "internacional",
+      "orientacion": "centro-derecha",
+      "pais": "Reino Unido",
+      "idioma": "en",
+      "feeds": [
+        "https://www.telegraph.co.uk/news/rss.xml"
+      ]
+    },
+    {
+      "id": "wsj",
+      "nombre": "The Wall Street Journal",
+      "tipo": "internacional",
+      "orientacion": "centro-derecha",
+      "pais": "Estados Unidos",
+      "idioma": "en",
+      "feeds": [
+        "https://feeds.a.dj.com/rss/RSSWorldNews.xml"
+      ]
+    },
+    {
+      "id": "fox",
+      "nombre": "Fox News",
+      "tipo": "internacional",
+      "orientacion": "derecha",
+      "pais": "Estados Unidos",
+      "idioma": "en",
+      "feeds": [
+        "https://moxie.foxnews.com/google-publisher/world.xml"
+      ]
+    },
+    {
+      "id": "figaro",
+      "nombre": "Le Figaro",
+      "tipo": "internacional",
+      "orientacion": "centro-derecha",
+      "pais": "Francia",
+      "idioma": "fr",
+      "feeds": [
+        "https://www.lefigaro.fr/rss/figaro_international.xml"
+      ]
+    },
+    {
+      "id": "welt",
+      "nombre": "Die Welt",
+      "tipo": "internacional",
+      "orientacion": "centro-derecha",
+      "pais": "Alemania",
+      "idioma": "de",
+      "feeds": [
+        "https://www.welt.de/feeds/section/politik/ausland.rss"
+      ]
+    },
+    {
+      "id": "corriere",
+      "nombre": "Corriere della Sera",
+      "tipo": "internacional",
+      "orientacion": "centro",
+      "pais": "Italia",
+      "idioma": "it",
+      "feeds": [
+        "https://xml2.corriereobjects.it/rss/esteri.xml"
       ]
     }
   ]

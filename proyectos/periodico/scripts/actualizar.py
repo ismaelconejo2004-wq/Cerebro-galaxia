@@ -20,6 +20,7 @@ import re
 import sys
 import time
 import unicodedata
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -207,7 +208,7 @@ def leer_fuente(fuente, carpeta_local=None):
                 errores.append(f"{url}: {e}")
     for origen, datos in datos_lista:
         try:
-            piezas.extend(parsear_feed(datos))
+            piezas.extend(parsear_google_news(datos) if fuente.get("google_news") else parsear_feed(datos))
         except Exception as e:
             errores.append(f"{origen}: no se pudo leer ({e})")
     vistos, unicas = set(), []
@@ -372,6 +373,8 @@ def construir_noticia(g, fuentes, ahora):
             ids.append(p["fuente"])
     n = len(ids)
     lados = {LADO[fuentes[i]["orientacion"]] for i in ids}
+    if any(fuentes[i].get("pais", "España") != "España" for i in ids):
+        lados.add("internacional")  # la cuentan medios de fuera de España
     if n >= 3:
         nivel = "contrastada"
     elif n == 2:
@@ -616,6 +619,9 @@ def noticias_de_localidad(loc, ahora):
         except Exception:
             pass
     limite = ahora - timedelta(hours=LOCAL_VENTANA_H)
+    if loc.get("filtro"):  # comarcas: solo piezas cuyo titular nombra la comarca o uno de sus pueblos
+        claves = [sin_acentos(t.lower()) for t in loc["filtro"]]
+        piezas = [p for p in piezas if p.get("oficial") or any(k in sin_acentos(p["titulo"].lower()) for k in claves)]
     piezas = [p for p in piezas if p["fecha"] and p["fecha"] >= limite]
     if not piezas:
         return loc, [], None
@@ -671,7 +677,8 @@ def generar_local(ahora):
     por_nombre = {l["nombre"]: l for l in salida}
     for c in config.get("comarcas", []):
         try:
-            _, noticias, error = noticias_de_localidad({"nombre": c["nombre"], "busqueda": c["busqueda"]}, ahora)
+            _, noticias, error = noticias_de_localidad({"nombre": c["nombre"], "busqueda": c["busqueda"],
+                                                      "filtro": re.findall(r"\"([^\"]+)\"", c["busqueda"])}, ahora)
         except Exception as e:
             noticias, error = [], str(e)
         time.sleep(1.0)
@@ -719,7 +726,10 @@ def imagen_de_pagina(url):
         for patron in RE_OG:
             m = patron.search(texto)
             if m:
-                img = urllib.parse.urljoin(url, html.unescape(m.group(1).strip()))
+                valor = html.unescape(m.group(1).strip())
+                if valor.lower() in ("none", "null", "undefined", "") or valor.lower().endswith("/none"):
+                    continue  # algunos medios publican "None" cuando la noticia no tiene foto
+                img = urllib.parse.urljoin(url, valor)
                 if img.startswith("https://"):
                     return img
     except Exception:
@@ -749,6 +759,106 @@ def completar_imagenes(noticias, maximo=60):
             n["imagen"] = img
             puestas += 1
     print(f"Imágenes: {puestas}/{len(pendientes)} recuperadas de las páginas de los medios")
+
+
+# ---------------------------------------------------------------- archivo de días anteriores
+#
+# GitHub Pages solo guarda lo que se publica en cada actualización. Para no perder los días
+# anteriores, el archivo se descarga de la propia web publicada, se añade el día de hoy y se
+# vuelve a publicar. Si la descarga falla, la actualización se cancela (mejor 10 minutos sin
+# actualizar que perder el archivo).
+
+URL_PUBLICA = os.environ.get("PERIODICO_URL", "https://ismaelconejo2004-wq.github.io/Cerebro-galaxia/")
+ARCHIVO_DIAS = 30
+ARCHIVO_POR_DIA = 40
+
+
+def _bajar_archivo(nombre):
+    url = URL_PUBLICA + "datos/archivo/" + nombre + "?t=" + str(int(time.time()))
+    error = None
+    for intento in range(3):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": AGENTE, "Cache-Control": "no-cache"})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None  # todavía no existe
+            error = e
+        except Exception as e:
+            error = e
+        time.sleep(3 * (intento + 1))
+    raise RuntimeError(f"no se pudo descargar {nombre}: {error}")
+
+
+def _fecha_madrid(ahora):
+    try:
+        from zoneinfo import ZoneInfo
+        return ahora.astimezone(ZoneInfo("Europe/Madrid")).date()
+    except Exception:
+        return (ahora + timedelta(hours=1)).date()
+
+
+def _resumen_para_archivo(n):
+    campos = ("id", "titulo", "resumen", "imagen", "seccion", "ambito", "nivel", "n_fuentes", "n_paises",
+              "lados", "menciona", "paises_medios", "primera", "ultima", "puntuacion")
+    r = {k: n[k] for k in campos if k in n}
+    r["cobertura"] = n["cobertura"][:8]
+    return r
+
+
+def actualizar_archivo(noticias, ahora):
+    carpeta = os.path.join(RAIZ, "web", "datos", "archivo")
+    os.makedirs(carpeta, exist_ok=True)
+    hoy = _fecha_madrid(ahora)
+    desde = (hoy - timedelta(days=ARCHIVO_DIAS - 1)).isoformat()
+    hoy = hoy.isoformat()
+
+    indice = _bajar_archivo("indice.json") or {"dias": []}
+    dias = {}
+    for d in indice.get("dias", []):
+        f = d.get("fecha", "")
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", f) and desde <= f < hoy:
+            dias[f] = d
+    # días anteriores: se copian tal cual
+    for f in sorted(dias):
+        contenido = _bajar_archivo(f + ".json")
+        if contenido is None:
+            del dias[f]
+            continue
+        with open(os.path.join(carpeta, f + ".json"), "w", encoding="utf-8") as fh:
+            json.dump(contenido, fh, ensure_ascii=False, separators=(",", ":"))
+
+    # hoy: lo guardado antes + lo de esta edición; si una noticia ya estaba (comparten enlaces), se queda la más completa
+    previo = (_bajar_archivo(hoy + ".json") or {}).get("noticias", [])
+    lista, por_enlace = [], {}
+    nuevas = [_resumen_para_archivo(n) for n in noticias if n["n_fuentes"] >= 2][:ARCHIVO_POR_DIA]
+    for n in previo + nuevas:
+        enlaces = {c["enlace"] for c in n.get("cobertura", [])}
+        repetida = next((por_enlace[e] for e in enlaces if e in por_enlace), None)
+        if repetida is None:
+            lista.append(n)
+            pos = len(lista) - 1
+        else:
+            pos = repetida
+            viejo = lista[pos]
+            if (n["n_fuentes"], n.get("n_paises", 1)) >= (viejo["n_fuentes"], viejo.get("n_paises", 1)):
+                lista[pos] = n
+        for e in enlaces:
+            por_enlace[e] = pos
+    vistos, unicas = set(), []
+    for n in lista:
+        if id(n) not in vistos:
+            vistos.add(id(n))
+            unicas.append(n)
+    unicas.sort(key=lambda n: (n["n_fuentes"] + 0.5 * n.get("n_paises", 1)), reverse=True)
+    unicas = unicas[:ARCHIVO_POR_DIA]
+    with open(os.path.join(carpeta, hoy + ".json"), "w", encoding="utf-8") as fh:
+        json.dump({"fecha": hoy, "noticias": unicas}, fh, ensure_ascii=False, separators=(",", ":"))
+    dias[hoy] = {"fecha": hoy, "n": len(unicas), "titular": unicas[0]["titulo"] if unicas else ""}
+    with open(os.path.join(carpeta, "indice.json"), "w", encoding="utf-8") as fh:
+        json.dump({"dias": [dias[f] for f in sorted(dias, reverse=True)]}, fh, ensure_ascii=False, separators=(",", ":"))
+    print(f"Archivo: {len(dias)} días guardados; hoy {len(unicas)} noticias")
 
 
 # ---------------------------------------------------------------- principal
@@ -813,6 +923,14 @@ def main():
     os.makedirs(os.path.dirname(SALIDA), exist_ok=True)
     with open(SALIDA, "w", encoding="utf-8") as fh:
         json.dump(resultado, fh, ensure_ascii=False, separators=(",", ":"))
+    if not carpeta_local:
+        try:
+            actualizar_archivo(noticias, ahora)
+        except RuntimeError as e:
+            print("Archivo:", e, "- se cancela esta actualización para no perder los días guardados")
+            sys.exit(1)
+        except Exception as e:  # un fallo del propio archivo no debe impedir publicar las noticias
+            print("Archivo: error inesperado:", e)
     niveles = {k: sum(1 for n in noticias if n["nivel"] == k) for k in ("contrastada", "confirmada", "unica")}
     print(f"{len(piezas)} piezas -> {len(noticias)} noticias {niveles}")
     if "--informe" in sys.argv:  # para revisar a mano cómo se agrupan
