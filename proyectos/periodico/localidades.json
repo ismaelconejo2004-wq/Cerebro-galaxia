@@ -291,5 +291,35 @@
    "nombre": "Zaragoza",
    "region": "Aragón"
   }
+ ],
+ "comarcas": [
+  {"nombre": "Baix Llobregat", "region": "Cataluña", "destacada": true, "localidades": ["El Prat de Llobregat"],
+   "busqueda": "\"Baix Llobregat\" OR \"Cornellà de Llobregat\" OR \"Viladecans\" OR \"Sant Boi de Llobregat\" OR \"Castelldefels\" OR \"Prat de Llobregat\""},
+  {"nombre": "Barcelonès", "region": "Cataluña", "destacada": true, "localidades": ["Barcelona"],
+   "busqueda": "\"Barcelonès\" OR \"L'Hospitalet de Llobregat\" OR \"Badalona\" OR \"Santa Coloma de Gramenet\""},
+  {"nombre": "Maresme", "region": "Cataluña", "destacada": true, "localidades": ["Mataró"],
+   "busqueda": "\"Maresme\" OR \"Mataró\" OR \"Premià de Mar\" OR \"Vilassar de Mar\""},
+  {"nombre": "Vallès Occidental", "region": "Cataluña", "localidades": [],
+   "busqueda": "\"Vallès Occidental\" OR \"Sabadell\" OR \"Terrassa\" OR \"Cerdanyola del Vallès\""},
+  {"nombre": "Vallès Oriental", "region": "Cataluña", "localidades": [],
+   "busqueda": "\"Vallès Oriental\" OR \"Granollers\" OR \"Mollet del Vallès\""},
+  {"nombre": "Garraf", "region": "Cataluña", "localidades": [],
+   "busqueda": "\"Garraf\" OR \"Vilanova i la Geltrú\" OR \"Sitges\""},
+  {"nombre": "Alt Penedès", "region": "Cataluña", "localidades": [],
+   "busqueda": "\"Alt Penedès\" OR \"Vilafranca del Penedès\""},
+  {"nombre": "Anoia", "region": "Cataluña", "localidades": [],
+   "busqueda": "\"Anoia\" OR \"Igualada\""},
+  {"nombre": "Bages", "region": "Cataluña", "localidades": [],
+   "busqueda": "\"Bages\" OR \"Manresa\""},
+  {"nombre": "Osona", "region": "Cataluña", "localidades": [],
+   "busqueda": "\"Osona\" OR \"Vic\" Barcelona"},
+  {"nombre": "Gironès", "region": "Cataluña", "localidades": ["Girona"],
+   "busqueda": "\"Gironès\" OR \"Girona\""},
+  {"nombre": "La Selva", "region": "Cataluña", "localidades": [],
+   "busqueda": "\"La Selva\" Girona OR \"Blanes\" OR \"Lloret de Mar\""},
+  {"nombre": "Tarragonès", "region": "Cataluña", "localidades": ["Tarragona"],
+   "busqueda": "\"Tarragonès\" OR \"Tarragona\""},
+  {"nombre": "Segrià", "region": "Cataluña", "localidades": ["Lleida"],
+   "busqueda": "\"Segrià\" OR \"Lleida\""}
  ]
 }

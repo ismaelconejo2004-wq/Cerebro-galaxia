@@ -33,7 +33,7 @@ SALIDA = os.path.join(RAIZ, "web", "datos", "noticias.json")
 VENTANA_HORAS = 48          # solo noticias de las últimas 48 h
 UMBRAL_SIMILITUD = 0.34     # parecido mínimo para considerar que dos piezas cuentan lo mismo
 MAX_SEPARACION_H = 30       # dos piezas a más de 30 h de distancia no se agrupan
-MAX_NOTICIAS = 400
+MAX_NOTICIAS = 650
 AGENTE = "Mozilla/5.0 (compatible; PeriodicoContrastado/1.0; +https://github.com/)"
 
 # ---------------------------------------------------------------- utilidades de texto
@@ -382,8 +382,10 @@ def construir_noticia(g, fuentes, ahora):
     # Titular: preferimos agencias y medios públicos (más neutros); si no, la pieza más representativa.
     def representatividad(p):
         return coseno(p["_v"], g["suma"], g["norma"])
-    neutras = [p for p in piezas if fuentes[p["fuente"]]["tipo"] in ("agencia", "publico")]
-    principal = max(neutras or piezas, key=representatividad)
+    # Si hay medios en español, su titular manda (el de un medio extranjero es una traducción automática).
+    en_espanol = [p for p in piezas if fuentes[p["fuente"]].get("idioma", "es") == "es"] or piezas
+    neutras = [p for p in en_espanol if fuentes[p["fuente"]]["tipo"] in ("agencia", "publico")]
+    principal = max(neutras or en_espanol, key=representatividad)
     resumen = principal["desc"] or max((p["desc"] for p in piezas), key=len, default="")
     imagen = principal["imagen"] or next((p["imagen"] for p in piezas if p["imagen"]), "")
 
@@ -392,7 +394,12 @@ def construir_noticia(g, fuentes, ahora):
         todas |= set(p["_tf"])
     ultima = max(p["fecha"] for p in piezas)
     edad_h = max(0.0, (ahora - ultima).total_seconds() / 3600)
-    peso = n + 0.5 * max(0, len(lados) - 1)
+    paises_medios = []
+    for i in ids:
+        pais = fuentes[i].get("pais", "España")
+        if pais not in paises_medios:
+            paises_medios.append(pais)
+    peso = n + 0.5 * max(0, len(lados) - 1) + 0.4 * max(0, len(paises_medios) - 1)
     puntuacion = peso * (0.5 ** (edad_h / 10))
 
     cobertura = []
@@ -401,14 +408,29 @@ def construir_noticia(g, fuentes, ahora):
         por_fuente.setdefault(p["fuente"], []).append(p)
     for fid in ids:
         for p in por_fuente[fid][:2]:
-            cobertura.append({"fuente": fid, "titulo": p["titulo"], "enlace": p["enlace"],
-                              "fecha": p["fecha"].isoformat()})
+            c = {"fuente": fid, "titulo": p["titulo"], "enlace": p["enlace"],
+                 "fecha": p["fecha"].isoformat()}
+            if p.get("original"):
+                c["original"] = p["original"]  # titular en el idioma del medio
+            cobertura.append(c)
+
+    seccion = seccion_de(piezas, todas)
+    # Ámbito: "mundo" si es internacional o ningún medio español la cuenta; si no, "españa"
+    sin_medios_espanoles = "España" not in paises_medios
+    ambito = "mundo" if (seccion == "Internacional" or sin_medios_espanoles) else "españa"
+    if ambito == "mundo" and seccion in ("España", "General"):
+        seccion = "Internacional"
+    texto_paises = " ".join([principal["titulo"], resumen] + [p["titulo"] for p in piezas])
     return {
         "id": hashlib.sha1(sorted(p["enlace"] for p in piezas)[0].encode()).hexdigest()[:12],
         "titulo": principal["titulo"],
         "resumen": resumen,
         "imagen": imagen if imagen.startswith("https://") else "",
-        "seccion": seccion_de(piezas, todas),
+        "seccion": seccion,
+        "ambito": ambito,
+        "paises_medios": paises_medios,
+        "n_paises": len(paises_medios),
+        "menciona": paises_mencionados(texto_paises),
         "nivel": nivel,
         "n_fuentes": n,
         "lados": sorted(lados),
@@ -417,6 +439,129 @@ def construir_noticia(g, fuentes, ahora):
         "puntuacion": round(puntuacion, 4),
         "cobertura": cobertura,
     }
+
+
+# ---------------------------------------------------------------- países mencionados y traducción
+
+# nombre -> alias (sin acentos, en minúsculas) con los que se reconoce en un titular
+PAISES = {
+    "España": "espana|espanol|espanola|espanoles|espanolas|moncloa",
+    "Estados Unidos": "estados unidos|eeuu|ee uu|estadounidense|estadounidenses|washington|casa blanca|norteamerica",
+    "Rusia": "rusia|ruso|rusa|rusos|rusas|moscu|kremlin",
+    "Ucrania": "ucrania|ucraniano|ucraniana|ucranianos|kiev|zelenski",
+    "China": "china|chino|china|chinos|pekin|beijing",
+    "Reino Unido": "reino unido|britanico|britanica|britanicos|londres|inglaterra|escocia",
+    "Francia": "francia|frances|francesa|franceses|paris|macron",
+    "Alemania": "alemania|aleman|alemana|alemanes|berlin|bundestag",
+    "Italia": "italia|italiano|italiana|italianos|meloni",
+    "Portugal": "portugal|portugues|portuguesa|lisboa",
+    "Países Bajos": "paises bajos|holanda|holandes|neerlandes",
+    "Bélgica": "belgica|belga|belgas",
+    "Unión Europea": "union europea|bruselas|comision europea|eurocamara|parlamento europeo",
+    "Suiza": "suiza|suizo|suiza|ginebra",
+    "Suecia": "suecia|sueco|sueca",
+    "Noruega": "noruega|noruego|noruega",
+    "Dinamarca": "dinamarca|danes|danesa",
+    "Finlandia": "finlandia|finlandes|finlandesa",
+    "Irlanda": "irlanda|irlandes|irlandesa|dublin",
+    "Austria": "austria|austriaco|austriaca|viena",
+    "Polonia": "polonia|polaco|polaca|varsovia",
+    "Hungría": "hungria|hungaro|hungara|budapest",
+    "Rumanía": "rumania|rumano|rumana",
+    "Grecia": "grecia|griego|griega|atenas",
+    "Serbia": "serbia|serbio|serbia",
+    "Bielorrusia": "bielorrusia|bielorruso|minsk",
+    "Turquía": "turquia|turco|turca|turcos|ankara|erdogan",
+    "Israel": "israel|israeli|israelies|tel aviv|netanyahu",
+    "Palestina": "palestina|palestino|palestina|palestinos|gaza|cisjordania|hamas",
+    "Irán": "iran|irani|iranies|teheran",
+    "Irak": "irak|iraqui|bagdad",
+    "Siria": "siria|sirio|siria|damasco",
+    "Líbano": "libano|libanes|libanesa|beirut|hezbola",
+    "Arabia Saudí": "arabia saudi|saudi|riad",
+    "Catar": "catar|qatar|catari|doha",
+    "Egipto": "egipto|egipcio|egipcia|el cairo",
+    "Sudán": "sudan|sudanes|sudanesa|jartum",
+    "Etiopía": "etiopia|etiope",
+    "Nigeria": "nigeria|nigeriano|nigeriana",
+    "Sudáfrica": "sudafrica|sudafricano|sudafricana",
+    "Marruecos": "marruecos|marroqui|marroquies|rabat",
+    "Argelia": "argelia|argelino|argelina",
+    "Venezuela": "venezuela|venezolano|venezolana|venezolanos|caracas|maduro",
+    "Colombia": "colombia|colombiano|colombiana|bogota",
+    "México": "mexico|mexicano|mexicana|mexicanos|sheinbaum",
+    "Argentina": "argentina|argentino|argentinos|milei|buenos aires",
+    "Brasil": "brasil|brasileno|brasilena|brasilenos|lula|brasilia",
+    "Chile": "chile|chileno|chilena|santiago de chile",
+    "Perú": "peru|peruano|peruana|peruanos",
+    "Cuba": "cuba|cubano|cubana|cubanos|la habana",
+    "Ecuador": "ecuador|ecuatoriano|ecuatoriana|quito",
+    "Bolivia": "bolivia|boliviano|boliviana",
+    "Uruguay": "uruguay|uruguayo|uruguaya|montevideo",
+    "Panamá": "panama|panameno|panamena",
+    "Canadá": "canada|canadiense|canadienses|ottawa",
+    "India": "india|indio|india|indios|nueva delhi|modi",
+    "Pakistán": "pakistan|pakistani|islamabad",
+    "Afganistán": "afganistan|afgano|afgana|talibanes|kabul",
+    "Japón": "japon|japones|japonesa|tokio",
+    "Corea del Sur": "corea del sur|surcoreano|surcoreana|seul",
+    "Corea del Norte": "corea del norte|norcoreano|norcoreana|pyongyang",
+    "Taiwán": "taiwan|taiwanes|taiwanesa|taipei",
+    "Hong Kong": "hong kong",
+    "Indonesia": "indonesia|indonesio|indonesia|yakarta",
+    "Filipinas": "filipinas|filipino|filipina|manila",
+    "Tailandia": "tailandia|tailandes|tailandesa|bangkok",
+    "Vietnam": "vietnam|vietnamita|hanoi",
+    "Australia": "australia|australiano|australiana|australianos|canberra",
+    "Nueva Zelanda": "nueva zelanda|neozelandes|neozelandesa",
+}
+_RE_PAISES = {pais: re.compile(r"(?<![a-z])(?:" + alias + r")(?![a-z])") for pais, alias in PAISES.items()}
+
+
+def paises_mencionados(texto):
+    t = sin_acentos(texto.lower())
+    return [pais for pais, rx in _RE_PAISES.items() if rx.search(t)]
+
+
+TRADUCTOR = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=es&dt=t&q="
+TRADUCIR_POR_MEDIO = 12     # titulares más recientes de cada medio extranjero que se traducen
+
+
+def traducir(texto):
+    """Traduce al español con el traductor público de Google. Devuelve "" si no puede."""
+    for intento in range(3):
+        try:
+            req = urllib.request.Request(TRADUCTOR + urllib.parse.quote(texto[:400]), headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=15) as r:
+                datos = json.loads(r.read().decode("utf-8"))
+            return "".join(seg[0] for seg in datos[0] if seg and seg[0]).strip()
+        except Exception:
+            time.sleep(1.5 * (intento + 1))
+    return ""
+
+
+def traducir_piezas(piezas, fuentes):
+    """Traduce los titulares de los medios extranjeros para poder agruparlos con los españoles.
+    Las piezas que no se logran traducir se descartan (no se muestran titulares en otro idioma)."""
+    ajenas = [p for p in piezas if fuentes[p["fuente"]].get("idioma", "es") != "es"]
+    if not ajenas:
+        return
+    por_medio = {}
+    for p in sorted(ajenas, key=lambda p: p["fecha"], reverse=True):
+        por_medio.setdefault(p["fuente"], []).append(p)
+    elegidas = [p for ps in por_medio.values() for p in ps[:TRADUCIR_POR_MEDIO]]
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        resultados = list(ex.map(lambda p: traducir(p["titulo"]), elegidas))
+    ok = 0
+    for p, t in zip(elegidas, resultados):
+        if t:
+            p["original"] = p["titulo"]
+            p["titulo"] = t
+            p["desc"] = ""   # el resumen está en otro idioma: no se mezcla
+            ok += 1
+    fuera = {id(p) for p in ajenas if not p.get("original")}
+    piezas[:] = [p for p in piezas if id(p) not in fuera]
+    print(f"Traducción: {ok}/{len(elegidas)} titulares de {len(por_medio)} medios extranjeros")
 
 
 # ---------------------------------------------------------------- noticias locales
@@ -506,7 +651,8 @@ def generar_local(ahora):
     if not os.path.exists(ruta):
         return
     with open(ruta, encoding="utf-8") as fh:
-        locs = json.load(fh)["localidades"]
+        config = json.load(fh)
+    locs = config["localidades"]
     salida, fallos = [], []
     for l in locs:
         loc, noticias, error = noticias_de_localidad(l, ahora)
@@ -520,12 +666,33 @@ def generar_local(ahora):
     if fallos and len(fallos) == len(locs):
         print("Local: no se pudo leer ninguna localidad; se mantiene la edición anterior.", fallos[:3])
         return
+    # Comarcas: lo que dice la prensa de la comarca + las noticias de sus pueblos y ciudades
+    comarcas = []
+    por_nombre = {l["nombre"]: l for l in salida}
+    for c in config.get("comarcas", []):
+        try:
+            _, noticias, error = noticias_de_localidad({"nombre": c["nombre"], "busqueda": c["busqueda"]}, ahora)
+        except Exception as e:
+            noticias, error = [], str(e)
+        time.sleep(1.0)
+        propias = {n["cobertura"][0]["enlace"] for n in noticias if n["cobertura"]}
+        for nombre_loc in c.get("localidades", []):
+            for n in por_nombre.get(nombre_loc, {}).get("noticias", []):
+                if n["cobertura"] and n["cobertura"][0]["enlace"] not in propias:
+                    noticias.append(n)
+                    propias.add(n["cobertura"][0]["enlace"])
+        noticias.sort(key=lambda n: n["puntuacion"], reverse=True)
+        if error and not noticias:
+            fallos.append(f"comarca {c['nombre']} ({error})")
+        comarcas.append({"nombre": c["nombre"], "region": c.get("region", ""),
+                         "destacada": bool(c.get("destacada")), "localidades": c.get("localidades", []),
+                         "noticias": noticias[:40]})
     try:
-        completar_imagenes([n for l in salida for n in l["noticias"]], 40)
+        completar_imagenes([n for l in salida + comarcas for n in l["noticias"]], 40)
     except Exception as e:
         print("Imágenes locales: no se pudieron completar:", e)
     with open(SALIDA_LOCAL, "w", encoding="utf-8") as fh:
-        json.dump({"generado": ahora.isoformat(), "localidades": salida}, fh, ensure_ascii=False, separators=(",", ":"))
+        json.dump({"generado": ahora.isoformat(), "localidades": salida, "comarcas": comarcas}, fh, ensure_ascii=False, separators=(",", ":"))
     total = sum(len(l["noticias"]) for l in salida)
     print(f"Local: {len(locs) - len(fallos)}/{len(locs)} localidades, {total} noticias" + (f"; fallos: {', '.join(fallos[:5])}" if fallos else ""))
     if "--informe" in sys.argv:
@@ -609,7 +776,9 @@ def main():
                     validas.append(p)
             piezas.extend(validas)
             estado.append({"id": fuente["id"], "nombre": fuente["nombre"], "tipo": fuente["tipo"],
-                           "orientacion": fuente["orientacion"], "piezas": len(validas),
+                           "orientacion": fuente["orientacion"], "pais": fuente.get("pais", "España"),
+                           "idioma": fuente.get("idioma", "es"), "titularidad": fuente.get("titularidad", ""),
+                           "piezas": len(validas),
                            "ok": bool(validas)})
             marca = "OK " if validas else "-- "
             print(f"{marca}{fuente['nombre']}: {len(validas)} piezas" + (f"  ({'; '.join(errores)})" if errores else ""))
@@ -618,6 +787,12 @@ def main():
         print("No se pudo leer ninguna fuente; se mantiene la edición anterior.")
         sys.exit(1)
 
+    if not carpeta_local:
+        try:
+            traducir_piezas(piezas, fuentes)
+        except Exception as e:  # sin traducción solo se pierden los medios extranjeros
+            print("Traducción: fallo general:", e)
+            piezas[:] = [p for p in piezas if fuentes[p["fuente"]].get("idioma", "es") == "es"]
     vectorizar(piezas)
     grupos = agrupar(piezas)
     noticias = [construir_noticia(g, fuentes, ahora) for g in grupos]

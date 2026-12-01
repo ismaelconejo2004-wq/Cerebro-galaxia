@@ -106,6 +106,7 @@
     },
     {
       "id": "bbcmundo",
+      "pais": "Reino Unido",
       "nombre": "BBC Mundo",
       "tipo": "internacional",
       "orientacion": "internacional",
@@ -115,6 +116,7 @@
     },
     {
       "id": "dw",
+      "pais": "Alemania",
       "nombre": "DW Español",
       "tipo": "internacional",
       "orientacion": "internacional",
@@ -124,6 +126,7 @@
     },
     {
       "id": "france24",
+      "pais": "Francia",
       "nombre": "France 24",
       "tipo": "internacional",
       "orientacion": "internacional",
@@ -133,11 +136,250 @@
     },
     {
       "id": "euronews",
+      "pais": "Francia",
       "nombre": "Euronews",
       "tipo": "internacional",
       "orientacion": "internacional",
       "feeds": [
         "https://es.euronews.com/rss"
+      ]
+    },
+    {
+      "id": "bbc",
+      "nombre": "BBC News",
+      "tipo": "publico",
+      "orientacion": "internacional",
+      "pais": "Reino Unido",
+      "idioma": "en",
+      "titularidad": "Medio público",
+      "feeds": [
+        "https://feeds.bbci.co.uk/news/world/rss.xml"
+      ]
+    },
+    {
+      "id": "guardian",
+      "nombre": "The Guardian",
+      "tipo": "internacional",
+      "orientacion": "internacional",
+      "pais": "Reino Unido",
+      "idioma": "en",
+      "feeds": [
+        "https://www.theguardian.com/world/rss"
+      ]
+    },
+    {
+      "id": "nytimes",
+      "nombre": "The New York Times",
+      "tipo": "internacional",
+      "orientacion": "internacional",
+      "pais": "Estados Unidos",
+      "idioma": "en",
+      "feeds": [
+        "https://rss.nytimes.com/services/xml/rss/nyt/World.xml"
+      ]
+    },
+    {
+      "id": "wapo",
+      "nombre": "The Washington Post",
+      "tipo": "internacional",
+      "orientacion": "internacional",
+      "pais": "Estados Unidos",
+      "idioma": "en",
+      "feeds": [
+        "https://feeds.washingtonpost.com/rss/world"
+      ]
+    },
+    {
+      "id": "npr",
+      "nombre": "NPR",
+      "tipo": "internacional",
+      "orientacion": "internacional",
+      "pais": "Estados Unidos",
+      "idioma": "en",
+      "feeds": [
+        "https://feeds.npr.org/1004/rss.xml"
+      ]
+    },
+    {
+      "id": "aljazeera",
+      "nombre": "Al Jazeera",
+      "tipo": "internacional",
+      "orientacion": "internacional",
+      "pais": "Catar",
+      "idioma": "en",
+      "titularidad": "Financiado por el Estado de Catar",
+      "feeds": [
+        "https://www.aljazeera.com/xml/rss/all.xml"
+      ]
+    },
+    {
+      "id": "spiegel",
+      "nombre": "Der Spiegel",
+      "tipo": "internacional",
+      "orientacion": "internacional",
+      "pais": "Alemania",
+      "idioma": "en",
+      "feeds": [
+        "https://www.spiegel.de/international/index.rss"
+      ]
+    },
+    {
+      "id": "lemonde",
+      "nombre": "Le Monde",
+      "tipo": "internacional",
+      "orientacion": "internacional",
+      "pais": "Francia",
+      "idioma": "fr",
+      "feeds": [
+        "https://www.lemonde.fr/rss/une.xml"
+      ]
+    },
+    {
+      "id": "rfi",
+      "nombre": "RFI",
+      "tipo": "publico",
+      "orientacion": "internacional",
+      "pais": "Francia",
+      "idioma": "en",
+      "titularidad": "Medio público",
+      "feeds": [
+        "https://www.rfi.fr/en/rss"
+      ]
+    },
+    {
+      "id": "ansa",
+      "nombre": "ANSA",
+      "tipo": "agencia",
+      "orientacion": "internacional",
+      "pais": "Italia",
+      "idioma": "en",
+      "feeds": [
+        "https://www.ansa.it/english/news/english_nr_rss.xml"
+      ]
+    },
+    {
+      "id": "tass",
+      "nombre": "TASS",
+      "tipo": "internacional",
+      "orientacion": "internacional",
+      "pais": "Rusia",
+      "idioma": "en",
+      "titularidad": "Medio estatal",
+      "feeds": [
+        "https://tass.com/rss/v2.xml"
+      ]
+    },
+    {
+      "id": "cgtn",
+      "nombre": "CGTN",
+      "tipo": "internacional",
+      "orientacion": "internacional",
+      "pais": "China",
+      "idioma": "en",
+      "titularidad": "Medio estatal",
+      "feeds": [
+        "https://www.cgtn.com/subscribe/rss/section/world.xml"
+      ]
+    },
+    {
+      "id": "scmp",
+      "nombre": "South China Morning Post",
+      "tipo": "internacional",
+      "orientacion": "internacional",
+      "pais": "Hong Kong",
+      "idioma": "en",
+      "feeds": [
+        "https://www.scmp.com/rss/91/feed"
+      ]
+    },
+    {
+      "id": "japantimes",
+      "nombre": "The Japan Times",
+      "tipo": "internacional",
+      "orientacion": "internacional",
+      "pais": "Japón",
+      "idioma": "en",
+      "feeds": [
+        "https://www.japantimes.co.jp/feed/"
+      ]
+    },
+    {
+      "id": "toi",
+      "nombre": "The Times of India",
+      "tipo": "internacional",
+      "orientacion": "internacional",
+      "pais": "India",
+      "idioma": "en",
+      "feeds": [
+        "https://timesofindia.indiatimes.com/rssfeeds/296589292.cms"
+      ]
+    },
+    {
+      "id": "timesofisrael",
+      "nombre": "The Times of Israel",
+      "tipo": "internacional",
+      "orientacion": "internacional",
+      "pais": "Israel",
+      "idioma": "en",
+      "feeds": [
+        "https://www.timesofisrael.com/feed/"
+      ]
+    },
+    {
+      "id": "abcau",
+      "nombre": "ABC News Australia",
+      "tipo": "publico",
+      "orientacion": "internacional",
+      "pais": "Australia",
+      "idioma": "en",
+      "titularidad": "Medio público",
+      "feeds": [
+        "https://www.abc.net.au/news/feed/51120/rss.xml"
+      ]
+    },
+    {
+      "id": "cbc",
+      "nombre": "CBC News",
+      "tipo": "publico",
+      "orientacion": "internacional",
+      "pais": "Canadá",
+      "idioma": "en",
+      "titularidad": "Medio público",
+      "feeds": [
+        "https://www.cbc.ca/webfeed/rss/rss-world"
+      ]
+    },
+    {
+      "id": "g1",
+      "nombre": "G1 (Globo)",
+      "tipo": "internacional",
+      "orientacion": "internacional",
+      "pais": "Brasil",
+      "idioma": "pt",
+      "feeds": [
+        "https://g1.globo.com/rss/g1/mundo/"
+      ]
+    },
+    {
+      "id": "clarin",
+      "nombre": "Clarín",
+      "tipo": "internacional",
+      "orientacion": "internacional",
+      "pais": "Argentina",
+      "idioma": "es",
+      "feeds": [
+        "https://www.clarin.com/rss/mundo/"
+      ]
+    },
+    {
+      "id": "infobae",
+      "nombre": "Infobae",
+      "tipo": "internacional",
+      "orientacion": "internacional",
+      "pais": "Argentina",
+      "idioma": "es",
+      "feeds": [
+        "https://www.infobae.com/arc/outboundfeeds/rss/"
       ]
     }
   ]
