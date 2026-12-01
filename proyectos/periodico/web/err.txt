@@ -1,3 +1,0 @@
-[33168:1504:1201/133042.126:WARNING:chrome\browser\extensions\external_registry_loader_win.cc:283] Error observing HKLM: 5
-[33168:1504:1201/133042.571:ERROR:components\headless\command_handler\headless_command_handler.cc:403] Page load failed: net::ERR_FILE_NOT_FOUND
-[33168:26552:1201/133042.751:ERROR:chrome\elevation_service\edge_elevation_service_browser_helper.cc:81] LaunchUpdateCmdElevatedAndWait:  hr = 80070002 with exit code: 32
