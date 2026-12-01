@@ -18,6 +18,7 @@ import math
 import os
 import re
 import sys
+import time
 import unicodedata
 import urllib.parse
 import urllib.request
@@ -451,10 +452,16 @@ def parsear_google_news(datos):
 
 def noticias_de_localidad(loc, ahora):
     consulta = loc.get("busqueda") or f'"{loc["nombre"]}"'
-    try:
-        piezas = parsear_google_news(descargar(url_google_news(consulta)))
-    except Exception as e:
-        return loc, [], str(e)
+    piezas, error = None, None
+    for intento in range(3):  # Google limita las consultas seguidas: esperamos y reintentamos
+        try:
+            piezas = parsear_google_news(descargar(url_google_news(consulta)))
+            break
+        except Exception as e:
+            error = str(e)
+            time.sleep(4 * (intento + 1))
+    if piezas is None:
+        return loc, [], error
     for url in loc.get("feeds", []):  # RSS oficial del ayuntamiento, si lo tiene
         try:
             for p in parsear_feed(descargar(url)):
@@ -501,8 +508,10 @@ def generar_local(ahora):
     with open(ruta, encoding="utf-8") as fh:
         locs = json.load(fh)["localidades"]
     salida, fallos = [], []
-    with ThreadPoolExecutor(max_workers=4) as ex:
-        for loc, noticias, error in ex.map(lambda l: noticias_de_localidad(l, ahora), locs):
+    for l in locs:
+        loc, noticias, error = noticias_de_localidad(l, ahora)
+        time.sleep(1.0)
+        if True:
             if error:
                 fallos.append(f"{loc['nombre']} ({error})")
             salida.append({"nombre": loc["nombre"], "region": loc.get("region", ""),

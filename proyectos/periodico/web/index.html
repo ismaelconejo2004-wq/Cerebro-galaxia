@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Diario Contrastado</title>
-<meta name="description" content="Las noticias del día, agrupadas y contrastadas entre medios fiables de todo el espectro.">
-<meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#16171a" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Las noticias del día, agrupadas y contrastadas entre medios fiables de todo el espectro, y lo que pasa en tu ciudad.">
+<meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131417" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Contrastado">
@@ -14,63 +14,126 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="iconos/icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="iconos/icono-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap">
 <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
+
 <header class="cabecera">
-  <div class="cabecera-fila">
-    <div>
-      <h1 class="cabecera-titulo">Diario Contrastado</h1>
-      <p class="cabecera-fecha" id="fecha"></p>
+  <div class="cabecera-interior">
+    <p class="cabecera-fecha" id="fecha"></p>
+    <div class="cabecera-fila">
+      <h1 class="cabecera-titulo">Diario <em>Contrastado</em></h1>
+      <button class="boton-icono" id="recargar" type="button" aria-label="Actualizar ahora" title="Actualizar ahora">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
+      </button>
     </div>
-    <button class="boton-icono" id="recargar" aria-label="Actualizar ahora" title="Actualizar ahora">
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 4a8 8 0 0 1 7.75 6h-2.08A6 6 0 1 0 18 14h2.03A8 8 0 1 1 12 4Zm5 1.5 3.5 3.5L17 12.5V5.5Z"/></svg>
-    </button>
+    <p class="estado" id="estado" role="status"><span class="punto-vivo" aria-hidden="true"></span><span id="estado-texto">Cargando las noticias…</span></p>
   </div>
-  <p class="estado" id="estado" role="status">Cargando las noticias…</p>
-  <nav class="secciones" id="secciones" aria-label="Secciones"></nav>
-  <label class="filtro">
-    <input type="checkbox" id="solo-contrastadas">
-    <span class="interruptor" aria-hidden="true"></span>
-    Solo noticias confirmadas por 2 o más medios
-  </label>
 </header>
 
-<button class="aviso-nuevas" id="aviso-nuevas" hidden>Hay noticias nuevas · Ver</button>
+<div class="barra-secciones" id="barra-secciones">
+  <nav class="secciones" id="secciones" aria-label="Secciones"></nav>
+</div>
 
-<main id="lista" class="lista" aria-live="polite"></main>
+<button class="aviso-nuevas" id="aviso-nuevas" type="button" hidden>
+  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 19V5M5 12l7-7 7 7"/></svg>
+  Noticias nuevas
+</button>
 
-<footer class="pie">
-  <details>
-    <summary>¿Cómo se contrasta cada noticia?</summary>
-    <p>Cada 30 minutos el periódico lee las portadas de medios y agencias de referencia. Cuando varios medios publican el mismo hecho, se agrupan en una sola noticia y se muestra cuántos medios independientes lo cuentan:</p>
-    <ul>
-      <li><span class="sello sello-contrastada">Contrastada</span> la cuentan 3 o más medios.</li>
-      <li><span class="sello sello-confirmada">2 medios</span> la cuentan 2 medios.</li>
-      <li><span class="sello sello-unica">Una fuente</span> solo la publica un medio: tómala con cautela.</li>
-    </ul>
-    <p>La barra de colores indica de qué tipo de medios procede la noticia (izquierda, centro, derecha e internacional), para que veas si la cuentan medios de distinto signo. La clasificación de cada medio es aproximada. El titular se toma, cuando existe, de una agencia o un medio público. Pulsa en una noticia para ver cómo la titula cada medio y leerla en su web.</p>
-  </details>
-  <details>
-    <summary>Medios consultados</summary>
-    <ul id="lista-fuentes" class="lista-fuentes"></ul>
-  </details>
-</footer>
+<main class="contenido">
+  <!-- Portada / Última hora -->
+  <section id="vista-noticias" class="vista">
+    <div class="filtro-fila">
+      <label class="filtro">
+        <input type="checkbox" id="solo-contrastadas">
+        <span class="interruptor" aria-hidden="true"></span>
+        Solo confirmadas por 2 o más medios
+      </label>
+    </div>
+    <div id="lista" class="lista" aria-live="polite"></div>
+  </section>
+
+  <!-- Mi zona -->
+  <section id="vista-zona" class="vista" hidden>
+    <div class="zona-cabecera">
+      <label class="zona-etiqueta" for="zona-buscar">Tu pueblo o ciudad</label>
+      <div class="zona-buscador">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM20 20l-4-4"/></svg>
+        <input id="zona-buscar" type="search" placeholder="Busca, por ejemplo: Sevilla" autocomplete="off" list="zona-opciones">
+        <datalist id="zona-opciones"></datalist>
+      </div>
+      <div class="zona-sugeridas" id="zona-sugeridas"></div>
+    </div>
+    <div id="zona-resultado"></div>
+  </section>
+
+  <!-- Medios -->
+  <section id="vista-medios" class="vista" hidden>
+    <article class="ficha">
+      <h2 class="ficha-titulo">Cómo se contrasta cada noticia</h2>
+      <p>Cada 30 minutos el periódico lee las portadas de medios y agencias de referencia. Cuando varios medios publican el mismo hecho, se agrupan en una sola noticia y verás cuántos medios independientes lo cuentan:</p>
+      <ul class="leyenda">
+        <li><span class="sello sello-contrastada">Contrastada</span><span>La cuentan 3 medios o más.</span></li>
+        <li><span class="sello sello-confirmada">2 medios</span><span>La cuentan dos medios.</span></li>
+        <li><span class="sello sello-unica">Una fuente</span><span>Solo la publica un medio. Tómala con cautela.</span></li>
+        <li><span class="sello sello-oficial">Oficial</span><span>Viene de la web del ayuntamiento (en Mi zona).</span></li>
+      </ul>
+      <p>La barra de colores indica de qué tipo de medios procede la noticia, para que veas si la cuentan medios de distinto signo:</p>
+      <div class="leyenda-espectro">
+        <span><i style="background:var(--izquierda)"></i>Izquierda</span>
+        <span><i style="background:var(--centro)"></i>Centro</span>
+        <span><i style="background:var(--derecha)"></i>Derecha</span>
+        <span><i style="background:var(--internacional)"></i>Internacional</span>
+      </div>
+      <p class="nota">La clasificación de cada medio es aproximada. El titular se toma, cuando existe, de una agencia o un medio público. Pulsa una noticia para ver cómo la titula cada medio y leerla en su web.</p>
+    </article>
+    <article class="ficha">
+      <h2 class="ficha-titulo">Medios consultados</h2>
+      <div id="lista-fuentes" class="grupos-fuentes"></div>
+    </article>
+    <article class="ficha">
+      <h2 class="ficha-titulo">Noticias locales</h2>
+      <p>En <strong>Mi zona</strong> se recogen las noticias de la prensa local de cada pueblo o ciudad de los últimos 3 días, agrupadas igual que las nacionales. Los enlaces a X e Instagram abren lo que se publica allí sobre tu localidad.</p>
+    </article>
+  </section>
+</main>
+
+<nav class="pestanas" aria-label="Navegación principal">
+  <button type="button" data-vista="Portada" aria-current="page">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h12v14H6a2 2 0 0 1-2-2V5zm12 4h4v8a2 2 0 0 1-2 2h-2M7 8h6M7 12h6M7 16h4"/></svg>
+    Portada
+  </button>
+  <button type="button" data-vista="Última hora">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zm0 4v5l3 2"/></svg>
+    Última hora
+  </button>
+  <button type="button" data-vista="Mi zona">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zm0-9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg>
+    Mi zona
+  </button>
+  <button type="button" data-vista="Medios">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zm0 8v5m0-8.5v.5"/></svg>
+    Cómo funciona
+  </button>
+</nav>
 
 <template id="plantilla-noticia">
   <article class="noticia">
-    <button class="noticia-cabeza" aria-expanded="false">
-      <img class="noticia-imagen" alt="" loading="lazy" referrerpolicy="no-referrer" hidden>
-      <div class="noticia-texto">
-        <p class="noticia-meta"><span class="noticia-seccion"></span> · <time class="noticia-hora"></time></p>
-        <h2 class="noticia-titulo"></h2>
-        <p class="noticia-resumen"></p>
-        <div class="noticia-contraste">
+    <button class="noticia-cabeza" type="button" aria-expanded="false">
+      <span class="noticia-foto"><img alt="" loading="lazy" referrerpolicy="no-referrer"></span>
+      <span class="noticia-texto">
+        <span class="noticia-meta"><span class="noticia-seccion"></span><span class="noticia-hora"></span></span>
+        <span class="noticia-titulo"></span>
+        <span class="noticia-resumen"></span>
+        <span class="noticia-contraste">
           <span class="sello"></span>
           <span class="espectro" aria-hidden="true"><i data-lado="izquierda"></i><i data-lado="centro"></i><i data-lado="derecha"></i><i data-lado="internacional"></i></span>
           <span class="espectro-texto"></span>
-        </div>
-      </div>
+        </span>
+      </span>
     </button>
     <div class="cobertura" hidden>
       <p class="cobertura-titulo">Cómo lo cuenta cada medio</p>

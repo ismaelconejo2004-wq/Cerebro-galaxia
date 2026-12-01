@@ -1,6 +1,6 @@
 // Guarda la app para que abra rápido y funcione sin conexión.
 // Las noticias se piden siempre a internet primero; si no hay red, se muestra la última edición guardada.
-var CACHE = "periodico-v1";
+var CACHE = "periodico-v2";
 var APP = ["./", "index.html", "estilos.css", "app.js", "manifest.webmanifest", "iconos/icono.svg", "iconos/icono-192.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(APP); }).then(function () { return self.skipWaiting(); }));
