@@ -1027,6 +1027,47 @@ def _poner_pais(pubs):
     return pubs
 
 
+# Palabras que no dicen de qué trata algo (fechas, "en vivo"...): no cuentan al comparar con la Portada
+PALABRAS_SIN_TEMA = {raiz(p) for p in """enero febrero marzo abril mayo junio julio agosto septiembre octubre
+noviembre diciembre lunes martes miercoles jueves viernes sabado domingo vivo directo ultimas ultimo importante
+importantes debe debes saber mas actualidad hora horas semana""".split()}
+
+
+def _palabras_tema(texto):
+    return {p for p in fichas(texto) if p not in PALABRAS_SIN_TEMA and not p.isdigit()}
+
+
+def _enlazar_portada(pubs):
+    """Si una publicación habla de algo que en la Portada cuentan 2 o más medios, se apunta cuál.
+
+    Se compara con el titular de la noticia y con cómo la titula cada medio: tienen que coincidir
+    al menos 3 palabras importantes y más de la mitad de las de ese titular (o 4 y el 40 %).
+    """
+    try:
+        with open(SALIDA, encoding="utf-8") as fh:
+            noticias = [n for n in json.load(fh)["noticias"] if n.get("n_fuentes", 1) >= 2]
+    except Exception:
+        return pubs
+    titulares = []
+    for n in noticias:
+        for t in [n["titulo"]] + [c.get("titulo", "") for c in n.get("cobertura", [])]:
+            f = _palabras_tema(t)
+            if len(f) >= 3:
+                titulares.append((n, f))
+    for p in pubs:
+        p.pop("en_portada", None)
+        palabras = _palabras_tema(re.sub(r"#\w+", " ", p["texto"]))
+        mejor, nota = None, 0.0
+        for n, f in titulares:
+            comunes = len(palabras & f)
+            parecido = comunes / len(f)
+            if ((comunes >= 3 and parecido > 0.5) or (comunes >= 4 and parecido >= 0.4)) and parecido > nota:
+                mejor, nota = n, parecido
+        if mejor:
+            p["en_portada"] = {"id": mejor["id"], "titulo": mejor["titulo"], "n_fuentes": mejor["n_fuentes"]}
+    return pubs
+
+
 def _publicacion_bsky(p):
     autor = p.get("author") or {}
     rec = p.get("record") or {}
@@ -1109,7 +1150,7 @@ def actualizar_bluesky(ahora):
             por_cuenta[p["usuario"]] = n + 1
             elegidas.append(p)
     resultado = {"activo": True, "hashtags": conf.get("hashtags", []), "consultado": ahora.isoformat(),
-                 "publicaciones": _poner_pais(_limpiar_publicaciones(elegidas, conf, ahora))}
+                 "publicaciones": _enlazar_portada(_poner_pais(_limpiar_publicaciones(elegidas, conf, ahora)))}
     with open(salida, "w", encoding="utf-8") as fh:
         json.dump(resultado, fh, ensure_ascii=False, separators=(",", ":"))
     print(f"Bluesky: {len(resultado['publicaciones'])} publicaciones")
@@ -1174,7 +1215,7 @@ def actualizar_x(ahora):
     token = os.environ.get("X_BEARER_TOKEN", "").strip()
 
     def guardar(mensaje):
-        resultado["publicaciones"] = _poner_pais(_limpiar_publicaciones(resultado["publicaciones"], conf, ahora))
+        resultado["publicaciones"] = _enlazar_portada(_poner_pais(_limpiar_publicaciones(resultado["publicaciones"], conf, ahora)))
         with open(salida, "w", encoding="utf-8") as fh:
             json.dump(resultado, fh, ensure_ascii=False, separators=(",", ":"))
         print(f"X: {mensaje} ({len(resultado['publicaciones'])} publicaciones)")

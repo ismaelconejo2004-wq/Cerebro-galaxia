@@ -615,6 +615,15 @@
     cab.appendChild(el("span", "noticia-hora", haceCuanto(p.fecha)));
     art.appendChild(cab);
     art.appendChild(el("p", "post-x-texto", p.texto));
+    // Si de esto ya hablan varios medios en la Portada, se dice y se puede ir a la noticia contrastada
+    if (p.en_portada) {
+      var ir = el("button", "post-x-portada");
+      ir.type = "button";
+      ir.appendChild(el("strong", null, "En la Portada: lo cuentan " + p.en_portada.n_fuentes + " medios"));
+      ir.appendChild(el("span", null, p.en_portada.titulo));
+      ir.addEventListener("click", function () { abrirEnPortada(p.en_portada); });
+      art.appendChild(ir);
+    }
     var vistosDom = {};  // un enlace por web: "ecijaweb.com · ecijaweb.com" no aporta nada
     var externos = (p.enlaces || []).map(enlaceSeguro).filter(function (u) {
       if (!u || vistosDom[dominio(u)]) return false;
@@ -642,6 +651,21 @@
       art.appendChild(el("p", "post-x-metricas", p.me_gusta + " me gusta · " + p.reposts + " compartidos (que algo se comparta mucho no lo hace cierto)"));
     }
     return art;
+  }
+
+  function abrirEnPortada(ref) {
+    estado.seccion = "Todo";  // (el filtro "solo confirmadas" no la oculta: siempre tiene 2 o más medios)
+    busqueda.q = ""; busqueda.pais = ""; $("buscar").value = ""; archivo.dia = null;
+    irA("Portada");
+    var art = document.getElementById("n-" + ref.id);
+    if (!art) {  // no está entre las que se ven a la vez: se busca por su titular
+      busqueda.q = ref.titulo; $("buscar").value = ref.titulo; pintarNoticias();
+      art = document.getElementById("n-" + ref.id);
+    }
+    if (!art) return avisoTemporal("Esa noticia ya no está en la Portada");
+    var cabeza = art.querySelector(".noticia-cabeza");
+    if (cabeza.getAttribute("aria-expanded") !== "true") cabeza.click();
+    art.scrollIntoView({ block: "start" });
   }
 
   function pintarX(fallo) {

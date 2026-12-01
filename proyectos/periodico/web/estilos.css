@@ -372,4 +372,11 @@ html.android-tapado body { padding-bottom: calc(72px + max(env(safe-area-inset-b
 .post-x a { color: var(--tinta); text-underline-offset: 3px; }
 .post-x-pais { font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--tinta-2); }
 #x-filtro { margin: 0 0 6px; }
+.post-x-portada {
+  display: block; width: 100%; text-align: left; cursor: pointer; margin: 4px 0 8px; padding: 8px 12px;
+  background: transparent; border: 1px solid var(--verde); border-left-width: 4px; color: var(--tinta-2); font: 13.5px/1.4 var(--sans);
+}
+.post-x-portada strong { display: block; color: var(--verde); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 2px; }
+.post-x-portada span { font-family: var(--serif); font-size: 15px; color: var(--tinta); }
+.post-x-portada:hover span { text-decoration: underline; text-underline-offset: 3px; }
 #x-filtro:empty { display: none; }
