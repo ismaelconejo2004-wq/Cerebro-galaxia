@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>
+// En Android, "viewport-fit=cover" hace que la app se dibuje debajo de los botones del teléfono
+// (atrás, inicio...) y muchos móviles no avisan de cuánto ocupan. Sin él, Android deja la app por encima.
+if (/Android/i.test(navigator.userAgent)) {
+  document.querySelector('meta[name="viewport"]').setAttribute("content", "width=device-width,initial-scale=1");
+  document.documentElement.classList.add("android");
+}
+</script>
 <title>Diario Contrastado</title>
 <meta name="description" content="Las noticias del día, agrupadas y contrastadas entre medios fiables de todo el espectro, y lo que pasa en tu ciudad.">
 <meta name="theme-color" content="#000000">
