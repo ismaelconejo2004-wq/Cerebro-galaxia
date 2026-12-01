@@ -247,3 +247,14 @@ a { color: inherit; }
   .pestanas { left: 50%; right: auto; width: 520px; transform: translateX(-50%); bottom: 14px; border: 1px solid var(--linea-fuerte); padding-bottom: 4px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* ------------------------------------------------------------ imagen de relleno (cuando el medio no da foto) */
+.noticia-foto.marcador {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  background: repeating-linear-gradient(135deg, #0d0d0f 0 10px, #131316 10px 11px);
+  border: 1px solid var(--linea); color: var(--tinta-3);
+}
+.marcador-letra { font-family: var(--serif); font-weight: 700; font-size: clamp(40px, 9vw, 72px); line-height: 1; color: var(--linea-fuerte); }
+.marcador-texto { font-size: 10px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; padding: 0 8px; text-align: center; }
+.noticia.fila .marcador-letra { font-size: 34px; }
+.noticia.fila .marcador-texto { display: none; }

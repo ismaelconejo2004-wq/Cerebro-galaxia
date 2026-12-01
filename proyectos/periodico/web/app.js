@@ -68,12 +68,19 @@
     if (estilo !== "fila" && n.resumen) res.textContent = n.resumen; else res.remove();
 
     var foto = art.querySelector(".noticia-foto"), img = foto.querySelector("img");
+    // Sin foto del medio: recuadro con la inicial de la sección, para que todas las noticias tengan imagen
+    function marcador() {
+      img.remove(); foto.classList.add("marcador");
+      var nombre = (local ? (n.cobertura[0] ? n.cobertura[0].fuente : "") : n.seccion) || "Noticia";
+      foto.appendChild(el("span", "marcador-letra", nombre.charAt(0)));
+      foto.appendChild(el("span", "marcador-texto", nombre));
+    }
+    art.classList.add("con-foto");
     if (n.imagen && enlaceSeguro(n.imagen)) {
-      art.classList.add("con-foto");
-      img.addEventListener("error", function () { foto.remove(); art.classList.remove("con-foto"); art.classList.add("sin-foto"); });
+      img.addEventListener("error", marcador);
       img.src = n.imagen;
       if (estilo === "destacada") img.loading = "eager";
-    } else { foto.remove(); art.classList.add("sin-foto"); }
+    } else { marcador(); }
 
     var s = selloDe(n), sello = art.querySelector(".sello");
     sello.className = s[0]; sello.textContent = s[1];
@@ -318,10 +325,21 @@
     var btn = $("recargar");
     btn.classList.add("girando");
     if (manual && estado.vista === "Mi zona") { cargandoLocal = null; cargarLocal(); }
+    var inicio = Date.now(), generadoAntes = datos ? datos.generado : null;
+    if (manual && "serviceWorker" in navigator) {  // también busca una versión nueva de la propia app
+      navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.update(); }).catch(function () {});
+    }
     return fetch(URL_DATOS + "?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (d) {
-        if (!datos || manual) { aplicar(d); return; }
+        if (manual) {
+          aplicar(d);
+          // El botón debe responder siempre: se dice con claridad qué ha pasado
+          var nueva = generadoAntes && d.generado !== generadoAntes;
+          avisoTemporal(nueva ? "Edición nueva cargada" : "Ya tienes la edición más reciente (" + haceCuanto(d.generado) + ")");
+          return;
+        }
+        if (!datos) { aplicar(d); return; }
         if (d.generado === datos.generado) { pintarEstado(); return; }
         cargandoLocal = null; if (estado.vista === "Mi zona") cargarLocal();
         if (window.scrollY < 80 && !hayAbiertas()) aplicar(d);
@@ -333,7 +351,18 @@
           "No se han podido cargar las noticias. Revisa la conexión.";
         if (!datos) { $("lista").textContent = ""; vacio($("lista"), "Sin conexión", "Pulsa el botón de actualizar cuando vuelvas a tener internet."); }
       })
-      .then(function () { btn.classList.remove("girando"); });
+      .then(function () {
+        // que el giro se vea al menos un instante, aunque la respuesta sea inmediata
+        setTimeout(function () { btn.classList.remove("girando"); }, Math.max(0, 700 - (Date.now() - inicio)));
+      });
+  }
+
+  var temporizadorAviso = null;
+  function avisoTemporal(texto) {
+    var t = $("estado-texto");
+    t.textContent = texto;
+    clearTimeout(temporizadorAviso);
+    temporizadorAviso = setTimeout(function () { if (datos) pintarEstado(); }, 5000);
   }
 
   function irA(vista) {
