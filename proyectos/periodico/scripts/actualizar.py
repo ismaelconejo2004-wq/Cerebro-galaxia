@@ -6,6 +6,7 @@
 3. Marca cada noticia según cuántos medios independientes la cuentan y de qué signo son.
 4. Escribe web/datos/noticias.json, que es lo que muestra la app.
 5. Busca noticias de cada pueblo o ciudad de localidades.json y escribe web/datos/local.json.
+6. Lee publicaciones de X con los hashtags de x.json y escribe web/datos/x.json.
 
 Solo usa la biblioteca estándar de Python, sin instalar nada.
 Uso:  python3 actualizar.py                 (descarga de internet)
@@ -861,6 +862,131 @@ def actualizar_archivo(noticias, ahora):
     print(f"Archivo: {len(dias)} días guardados; hoy {len(unicas)} noticias")
 
 
+# ---------------------------------------------------------------- apartado "En X" (Twitter)
+#
+# Lee publicaciones recientes de X con ciertos hashtags (x.json) usando la API oficial de X.
+# Cada publicación leída se paga, así que solo se consulta cada pocas horas; entre consultas se
+# vuelve a publicar lo que ya había (se descarga de la propia web, igual que el archivo).
+# Sin el secreto X_BEARER_TOKEN, el apartado muestra que aún no está conectado.
+
+URL_X_BUSQUEDA = "https://api.x.com/2/tweets/search/recent"
+
+
+def _bajar_x_previo():
+    try:
+        url = URL_PUBLICA + "datos/x.json?t=" + str(int(time.time()))
+        req = urllib.request.Request(url, headers={"User-Agent": AGENTE, "Cache-Control": "no-cache"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return json.loads(r.read().decode("utf-8"))
+    except Exception:
+        return None
+
+
+def _consulta_x(conf):
+    tags = " OR ".join("#" + t.lstrip("#") for t in conf.get("hashtags", []))
+    q = f"({tags}) -is:retweet -is:reply -is:nullcast"
+    if conf.get("idioma"):
+        q += " lang:" + conf["idioma"]
+    return q
+
+
+def _publicacion_x(p, usuarios):
+    u = usuarios.get(p.get("author_id"), {})
+    usuario = u.get("username", "")
+    if not usuario:
+        return None
+    ent = p.get("entities") or {}
+    texto = p.get("text", "")
+    enlaces = []
+    for e in ent.get("urls", []):
+        corto, largo = e.get("url", ""), e.get("unwound_url") or e.get("expanded_url") or ""
+        if corto:
+            # los enlaces acortados t.co no dicen nada: se quitan del texto y se muestran aparte
+            texto = texto.replace(corto, "")
+        if largo.startswith("https://") and not re.match(r"https://(x|twitter)\.com/", largo) and largo not in enlaces:
+            enlaces.append(largo)
+    texto = html.unescape(re.sub(r"\s+", " ", texto)).strip()
+    hashtags = [h.get("tag", "") for h in ent.get("hashtags", [])]
+    if not texto or len(hashtags) > 5:  # muchas etiquetas suele ser publicidad o spam
+        return None
+    m = p.get("public_metrics") or {}
+    return {
+        "id": p["id"],
+        "texto": texto,
+        "autor": u.get("name", usuario),
+        "usuario": usuario,
+        "verificado": bool(u.get("verified")),
+        "fecha": p.get("created_at", ""),
+        "enlace": f"https://x.com/{usuario}/status/{p['id']}",
+        "enlaces": enlaces[:3],
+        "hashtags": hashtags,
+        "me_gusta": m.get("like_count", 0),
+        "reposts": m.get("retweet_count", 0) + m.get("quote_count", 0),
+    }
+
+
+def actualizar_x(ahora):
+    salida = os.path.join(RAIZ, "web", "datos", "x.json")
+    os.makedirs(os.path.dirname(salida), exist_ok=True)
+    with open(os.path.join(RAIZ, "x.json"), encoding="utf-8") as fh:
+        conf = json.load(fh)
+    previo = _bajar_x_previo() or {}
+    resultado = {
+        "activo": False,
+        "hashtags": conf.get("hashtags", []),
+        "consultado": previo.get("consultado", ""),
+        "publicaciones": previo.get("publicaciones", []),
+    }
+    token = os.environ.get("X_BEARER_TOKEN", "").strip()
+
+    def guardar(mensaje):
+        limite = ahora - timedelta(hours=conf.get("guardar_horas", 24))
+        pubs = [p for p in resultado["publicaciones"] if (leer_fecha(p.get("fecha")) or ahora) >= limite]
+        pubs.sort(key=lambda p: p.get("fecha", ""), reverse=True)
+        resultado["publicaciones"] = pubs[:conf.get("max_mostradas", 40)]
+        with open(salida, "w", encoding="utf-8") as fh:
+            json.dump(resultado, fh, ensure_ascii=False, separators=(",", ":"))
+        print(f"X: {mensaje} ({len(resultado['publicaciones'])} publicaciones)")
+
+    if not token:
+        resultado["publicaciones"] = []
+        return guardar("sin conectar: falta el secreto X_BEARER_TOKEN")
+    resultado["activo"] = True
+    ultima = leer_fecha(previo.get("consultado"))
+    if ultima and ahora - ultima < timedelta(hours=conf.get("cada_horas", 3)) - timedelta(minutes=5):
+        return guardar("se reutiliza la consulta anterior para no gastar")
+
+    params = {
+        "query": _consulta_x(conf),
+        "max_results": str(min(100, max(10, int(conf.get("max_por_consulta", 10))))),
+        "sort_order": "relevancy",
+        "tweet.fields": "created_at,author_id,public_metrics,entities,lang",
+        "expansions": "author_id",
+        "user.fields": "username,name,verified",
+    }
+    ids_previos = [p["id"] for p in resultado["publicaciones"]]
+    if ids_previos:  # solo lo nuevo: así no se paga dos veces la misma publicación
+        params["since_id"] = max(ids_previos, key=int)
+    url = URL_X_BUSQUEDA + "?" + urllib.parse.urlencode(params)
+    req = urllib.request.Request(url, headers={"Authorization": "Bearer " + token, "User-Agent": AGENTE})
+    try:
+        with urllib.request.urlopen(req, timeout=25) as r:
+            d = json.loads(r.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        detalle = e.read().decode("utf-8", "replace")[:300]
+        return guardar(f"error {e.code} de X: {detalle}")
+    except Exception as e:
+        return guardar(f"no se pudo consultar: {e}")
+
+    usuarios = {u["id"]: u for u in (d.get("includes") or {}).get("users", [])}
+    nuevas = [x for x in (_publicacion_x(p, usuarios) for p in d.get("data", [])) if x]
+    vistos = set(ids_previos)
+    nuevas = [p for p in nuevas if p["id"] not in vistos]
+    resultado["publicaciones"] = nuevas + resultado["publicaciones"]
+    resultado["consultado"] = ahora.isoformat()
+    guardar(f"{len(nuevas)} nuevas leídas")
+
+
 # ---------------------------------------------------------------- principal
 
 def main():
@@ -931,6 +1057,10 @@ def main():
             sys.exit(1)
         except Exception as e:  # un fallo del propio archivo no debe impedir publicar las noticias
             print("Archivo: error inesperado:", e)
+        try:
+            actualizar_x(ahora)
+        except Exception as e:  # el apartado de X es un extra: nunca debe impedir publicar
+            print("X: error inesperado:", e)
     niveles = {k: sum(1 for n in noticias if n["nivel"] == k) for k in ("contrastada", "confirmada", "unica")}
     print(f"{len(piezas)} piezas -> {len(noticias)} noticias {niveles}")
     if "--informe" in sys.argv:  # para revisar a mano cómo se agrupan

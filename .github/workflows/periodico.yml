@@ -49,6 +49,9 @@ jobs:
 
       - name: Leer medios y contrastar noticias
         run: python3 proyectos/periodico/scripts/actualizar.py --informe
+        env:
+          # Clave de la API de X para el apartado "En X" (si no está, el apartado sale "sin conectar")
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
 
       - name: Marcar la versión (para que el móvil no mezcle versiones)
         run: sed -i "s/__VERSION__/${GITHUB_SHA::7}/g" proyectos/periodico/web/index.html proyectos/periodico/web/sw.js

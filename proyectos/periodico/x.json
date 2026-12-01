@@ -1,0 +1,9 @@
+{
+  "_nota": "Apartado 'En X' del periódico. Lee publicaciones recientes de X (Twitter) que llevan alguno de estos hashtags. Cada publicación leída cuesta dinero (unos 0,005 $), así que solo se consulta cada 'cada_horas' horas y como mucho 'max_por_consulta' publicaciones (entre 10 y 100). Con 3 horas y 10 publicaciones el máximo es de unos 12 $ al mes. Para que funcione hace falta guardar el 'Bearer Token' de X como secreto X_BEARER_TOKEN en GitHub.",
+  "hashtags": ["noticias", "actualidad", "ÚltimaHora", "UltimaHora"],
+  "idioma": "es",
+  "cada_horas": 3,
+  "max_por_consulta": 10,
+  "guardar_horas": 24,
+  "max_mostradas": 40
+}

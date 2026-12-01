@@ -24,7 +24,7 @@
     estado.solo = !!g.solo;
   } catch (e) {}
   if (estado.vista === "Última hora") { estado.vista = "Portada"; estado.orden = "recientes"; }
-  if (!VISTAS_NOTICIAS[estado.vista] && estado.vista !== "Mi zona" && estado.vista !== "Medios") estado.vista = "Portada";
+  if (!VISTAS_NOTICIAS[estado.vista] && estado.vista !== "Mi zona" && estado.vista !== "Medios" && estado.vista !== "En X") estado.vista = "Portada";
   function guardarPrefs() { try { localStorage.setItem("periodico-prefs", JSON.stringify(estado)); } catch (e) {} }
 
   var hoy = new Date().toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
@@ -168,6 +168,7 @@
     $("vista-noticias").hidden = !esNoticias;
     $("vista-zona").hidden = estado.vista !== "Mi zona";
     $("vista-medios").hidden = estado.vista !== "Medios";
+    $("vista-x").hidden = estado.vista !== "En X";
     $("barra-secciones").hidden = !esNoticias;
     if (esNoticias) {
       $("vista-titulo").textContent = TITULOS[estado.vista][0];
@@ -587,6 +588,65 @@
     b.addEventListener("click", function () { cambiarModo(b.dataset.modo); });
   });
 
+  // ---------------------------------------------------------------- en X (publicaciones sin contrastar)
+  var datosX = null, cargandoX = null;
+  function cargarX(forzar) {
+    if (cargandoX && !forzar) return cargandoX;
+    cargandoX = fetch("datos/x.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+      .then(function (d) { datosX = d; pintarX(); })
+      .catch(function () { cargandoX = null; if (!datosX) pintarX(true); });
+    return cargandoX;
+  }
+  function dominio(u) { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return u; } }
+
+  function crearPublicacionX(p) {
+    var art = el("article", "post-x");
+    var cab = el("div", "post-x-cabeza");
+    cab.appendChild(el("span", "sello sello-x", "Sin contrastar"));
+    cab.appendChild(el("span", "noticia-hora", haceCuanto(p.fecha)));
+    art.appendChild(cab);
+    art.appendChild(el("p", "post-x-texto", p.texto));
+    var externos = (p.enlaces || []).map(enlaceSeguro).filter(Boolean);
+    if (externos.length) {
+      var ext = el("p", "post-x-enlaces", "Enlace que comparte: ");
+      externos.forEach(function (u, i) {
+        if (i) ext.appendChild(document.createTextNode(" · "));
+        ext.appendChild(enlaceExterno(null, dominio(u), u));
+      });
+      art.appendChild(ext);
+    }
+    // Cita de la fuente: siempre quién lo publica y dónde, con enlace a la publicación original
+    var fuente = el("p", "post-x-fuente");
+    fuente.appendChild(document.createTextNode("Fuente: X · " + p.autor + " (@" + p.usuario + ") · " + horaLocal(p.fecha) + " · "));
+    var original = enlaceSeguro(p.enlace);
+    if (original) fuente.appendChild(enlaceExterno(null, "Ver publicación original", original));
+    art.appendChild(fuente);
+    if (p.me_gusta || p.reposts) {
+      art.appendChild(el("p", "post-x-metricas", p.me_gusta + " me gusta · " + p.reposts + " compartidos (que algo se comparta mucho no lo hace cierto)"));
+    }
+    return art;
+  }
+
+  function pintarX(fallo) {
+    var cont = $("x-lista");
+    if (!datosX) {
+      if (fallo) { cont.textContent = ""; vacio(cont, "Sin conexión", "No se han podido cargar las publicaciones de X. Prueba de nuevo en un momento."); }
+      else esqueleto(cont, 3);
+      return;
+    }
+    var tags = [], vistosTag = {};  // #ÚltimaHora y #UltimaHora se muestran una sola vez
+    (datosX.hashtags || []).forEach(function (t) { var k = sinAcentos(t); if (!vistosTag[k]) { vistosTag[k] = 1; tags.push("#" + t); } });
+    $("x-sub").textContent = "Lo que se está publicando en X (antes Twitter)" + (tags.length ? " con " + tags.join(", ") : "") + ".";
+    cont.textContent = "";
+    if (!datosX.activo) return vacio(cont, "Todavía sin conectar", "Este apartado empezará a mostrar publicaciones de X en cuanto el periódico tenga acceso a X.");
+    var pubs = (datosX.publicaciones || []).slice().sort(function (a, b) { return new Date(b.fecha) - new Date(a.fecha); });
+    if (!pubs.length) return vacio(cont, "Nada por aquí", "No hay publicaciones recientes con esas etiquetas.");
+    var titulo = "Últimas 24 horas" + (datosX.consultado ? " · consultado " + haceCuanto(datosX.consultado) : "");
+    cont.appendChild(el("h2", "titulo-bloque", titulo));
+    pubs.forEach(function (p) { cont.appendChild(crearPublicacionX(p)); });
+  }
+
   // ---------------------------------------------------------------- carga y actualización
   function aplicar(d) {
     datos = d;
@@ -602,6 +662,7 @@
     var btn = $("recargar");
     btn.classList.add("girando");
     if (manual && estado.vista === "Mi zona") { cargandoLocal = null; cargarLocal(); }
+    if (manual && estado.vista === "En X") cargarX(true);
     var inicio = Date.now(), generadoAntes = datos ? datos.generado : null;
     if (manual && "serviceWorker" in navigator) {  // también busca una versión nueva de la propia app
       navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.update(); }).catch(function () {});
@@ -620,6 +681,7 @@
         if (d.generado === datos.generado) { pintarEstado(); return; }
         avisar(d); cargarIndiceArchivo();
         cargandoLocal = null; if (estado.vista === "Mi zona") cargarLocal();
+        cargandoX = null; if (estado.vista === "En X") cargarX();
         if (window.scrollY < 80 && !hayAbiertas()) aplicar(d);
         else { pendiente = d; $("aviso-nuevas").hidden = false; }
       })
@@ -648,6 +710,7 @@
     pintarPestanas();
     if (VISTAS_NOTICIAS[vista]) pintarNoticias();
     if (vista === "Mi zona") { pintarZona(); cargarLocal(); }
+    if (vista === "En X") { pintarX(); cargarX(); }
     window.scrollTo({ top: 0 });
   }
 
@@ -683,6 +746,7 @@
   pintarPestanas();
   pintarNoticias();
   if (estado.vista === "Mi zona") { pintarZona(); cargarLocal(); }
+  if (estado.vista === "En X") { pintarX(); cargarX(); }
   cargar(false).then(function () {
     // enlace directo a una noticia (por ejemplo, desde un aviso): se abre y se muestra
     var m = /^#n-([0-9a-f]+)$/.exec(location.hash);

@@ -357,3 +357,16 @@ button.enlace-oficial { font-family: inherit; cursor: pointer; }
 /* Si la app llega hasta abajo del todo y el móvil no dice cuánto miden sus botones, se sube el menú 48 px. */
 html.android-tapado .pestanas { padding-bottom: calc(4px + max(env(safe-area-inset-bottom), 48px)); }
 html.android-tapado body { padding-bottom: calc(72px + max(env(safe-area-inset-bottom), 48px)); }
+
+/* ------------------------------------------------------------ en X (publicaciones sin contrastar) */
+.pestanas { grid-template-columns: repeat(6, 1fr); }
+@media (min-width: 700px) { .pestanas { width: 600px; } }
+.sello-x { color: var(--alerta); border-color: var(--alerta); }
+.aviso-x { margin: 4px 0 12px; padding: 12px 14px; border: 1px solid var(--alerta); border-left-width: 4px; color: var(--tinta-2); font-size: 14.5px; line-height: 1.5; }
+.aviso-x strong { display: block; color: var(--alerta); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 4px; }
+.post-x { border-bottom: 1px solid var(--linea); padding: 16px 0; }
+.post-x-cabeza { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--tinta-3); }
+.post-x-texto { margin: 8px 0 6px; font-family: var(--serif); font-size: 17px; line-height: 1.4; color: var(--tinta); overflow-wrap: anywhere; }
+.post-x-enlaces, .post-x-fuente, .post-x-metricas { margin: 4px 0 0; font-size: 13px; color: var(--tinta-3); overflow-wrap: anywhere; }
+.post-x-fuente { color: var(--tinta-2); }
+.post-x a { color: var(--tinta); text-underline-offset: 3px; }
