@@ -10,12 +10,13 @@ Punto de entrada. Aquí ves qué hay, para qué sirve cada carpeta y en qué est
 |---|---|---|
 | [[diario-contrastado]] | Periódico web imparcial: noticias contrastadas entre ~20 medios, se actualiza solo | `proyectos/periodico/` y GitHub Pages |
 | [[proyecto-dq]] | Juego de Don Quijote con sprites pixel art | `Desktop/Proyectos Isma/proyecto-dq-juego/` |
+| [[app-estudio-flashcards]] | App de estudio: apuntes por asignatura, flashcards con IA y plan hasta el examen | Aún sin código (fase de requisitos) |
 
 ## 💡 Ideas (todavía sin proyecto)
 - [[rpg-quijote]] → convertir el juego del Quijote en un RPG (ligada a [[proyecto-dq]])
 - [[juego-moda-munecas]] → microapp de vestir muñecas
 
-Ya convertidas en proyecto: [[periodico-virtual-imparcial]] → [[diario-contrastado]]
+Ya convertidas en proyecto: [[periodico-virtual-imparcial]] → [[diario-contrastado]] · [[conversor-apuntes-flashcards]] → [[app-estudio-flashcards]]
 
 ## 🗂️ Para qué sirve cada carpeta
 | Carpeta | Para qué sirve | ¿La uso ya? |
@@ -38,7 +39,7 @@ Ya convertidas en proyecto: [[periodico-virtual-imparcial]] → [[diario-contras
 4. Se investiga algo para ella → `research/`; se guarda material → `resources/`
 
 ## 🔗 Relacionado
-- Proyectos: [[diario-contrastado]] · [[proyecto-dq]]
+- Proyectos: [[diario-contrastado]] · [[proyecto-dq]] · [[app-estudio-flashcards]]
 - Ideas: [[rpg-quijote]] · [[juego-moda-munecas]] · [[periodico-virtual-imparcial]]
 
 ---

@@ -15,6 +15,7 @@ fecha: 2026-12-01
 **A validar:** Diferenciarse de herramientas de flashcards que ya hacen esto.
 
 ## 🔗 Relacionado
+- Convertida en proyecto (2026-12-02): [[app-estudio-flashcards]] · requisitos en [[requisitos-app-estudio]]
 - Índice: [[microapps-ia-indice]]
 - Otras ideas: [[biblioteca-referencias-investigacion]] · [[preparador-entrevistas]]
 
