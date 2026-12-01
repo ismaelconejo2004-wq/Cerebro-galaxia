@@ -281,3 +281,74 @@ button.enlace-oficial { font-family: inherit; cursor: pointer; }
 .cobertura-original { margin-top: 3px; font-size: 12.5px; font-style: italic; color: var(--tinta-3); }
 .pestanas button { padding-left: 0; padding-right: 0; }
 @media (max-width: 380px) { .pestanas button { font-size: 9px; letter-spacing: .04em; } }
+
+/* ------------------------------------------------------------ letra mínima legible en el móvil */
+.noticia-meta { font-size: 12px; }
+.noticia-seccion { font-size: 11.5px; }
+.sello { font-size: 11.5px; padding: 2px 9px; }
+.noticia-contraste, .espectro-texto { font-size: 12.5px; }
+.titulo-bloque { font-size: 12px; }
+.cobertura-titulo { font-size: 11.5px; }
+.cobertura-medio { font-size: 12.5px; }
+.cobertura-aviso { font-size: 11px; }
+.cobertura-original { font-size: 13px; }
+.seccion-boton { font-size: 12.5px; }
+.orden button { font-size: 12px; }
+.chip { font-size: 13px; }
+.zona-etiqueta, .grupos-fuentes h3 { font-size: 12px; }
+.marcador-texto { font-size: 11px; }
+.pestanas button { font-size: 10.5px; }
+@media (max-width: 380px) { .pestanas button { font-size: 10px; letter-spacing: .03em; } }
+
+/* ------------------------------------------------------------ cabecera compacta en el móvil */
+@media (max-width: 600px) {
+  .cabecera { padding-top: calc(8px + env(safe-area-inset-top)); }
+  .cabecera-fecha { padding-bottom: 6px; font-size: 10.5px; }
+  .cabecera-fila { padding: 10px 0 8px; }
+  .cabecera-lema { display: none; }
+  .estado { padding: 6px 0 8px; border-top: 3px double var(--linea-fuerte); }
+  .vista-titulo { font-size: 24px; margin-top: 14px; }
+  .vista-sub { font-size: 14px; margin-bottom: 10px; }
+}
+
+/* ------------------------------------------------------------ etiqueta "Traducido" */
+.etiqueta-traducido {
+  margin-left: auto; padding: 0 6px; border: 1px solid var(--linea-fuerte); color: var(--tinta-2);
+  font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; line-height: 1.6;
+}
+.noticia.destacada .etiqueta-traducido, .noticia.tarjeta .etiqueta-traducido { margin-left: 8px; }
+
+/* ------------------------------------------------------------ lo esencial */
+.esencial { margin: 16px 0 6px; padding: 14px 16px 6px; border: 1px solid var(--linea-fuerte); border-top: 3px solid var(--tinta); background: var(--papel); }
+.esencial-titulo { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--tinta); }
+.esencial-lista { list-style: none; margin: 0; padding: 0; counter-reset: esencial; }
+.esencial-lista li { counter-increment: esencial; border-top: 1px solid var(--linea); }
+.esencial-lista li:first-child { border-top: 0; }
+.esencial-item { display: grid; grid-template-columns: 26px 1fr; column-gap: 8px; width: 100%; text-align: left; background: none; border: 0; padding: 10px 0; cursor: pointer; }
+.esencial-item::before { content: counter(esencial); grid-row: 1 / span 2; font-family: var(--serif); font-size: 24px; font-weight: 700; line-height: 1; color: var(--linea-fuerte); }
+.esencial-texto { font-family: var(--serif); font-size: 17px; line-height: 1.3; font-weight: 600; color: var(--tinta); }
+.esencial-meta { font-size: 12px; color: var(--tinta-3); margin-top: 3px; }
+.esencial-item:hover .esencial-texto { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ------------------------------------------------------------ portada tipográfica (noticias sin foto) */
+.noticia-foto.marcador.tipografica {
+  align-items: flex-start; justify-content: flex-end; gap: 10px; padding: 22px 20px;
+  background: linear-gradient(180deg, #0d0d0f 0%, #151518 100%); border: 1px solid var(--linea-fuerte); border-top: 3px double var(--linea-fuerte);
+}
+.marcador-titular {
+  font-family: var(--serif); font-weight: 700; color: var(--tinta-2); font-size: clamp(20px, 5vw, 30px); line-height: 1.12;
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; text-align: left;
+}
+.noticia.tarjeta .marcador-titular { font-size: 18px; -webkit-line-clamp: 5; }
+.marcador-pie { font-family: var(--serif); font-style: italic; font-size: 12px; color: var(--tinta-3); padding-top: 8px; border-top: 1px solid var(--linea); width: 100%; text-align: left; }
+.tipografica .marcador-texto { padding: 0; text-align: left; color: var(--tinta-3); }
+
+/* ------------------------------------------------------------ archivo */
+.archivo { padding: 8px 0 28px; }
+.archivo-dias { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.archivo-cabecera { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.archivo-cabecera .titulo-bloque { flex: 1; }
+
+/* ------------------------------------------------------------ avisos */
+.boton-aviso { background: var(--tinta); color: #000; border: 0; padding: 10px 18px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.boton-aviso:disabled { background: transparent; color: var(--tinta-3); border: 1px solid var(--linea-fuerte); cursor: default; }

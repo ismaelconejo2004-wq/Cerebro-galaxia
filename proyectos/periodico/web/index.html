@@ -67,6 +67,7 @@
       </div>
     </div>
     <div id="lista" class="lista" aria-live="polite"></div>
+    <div id="archivo" class="archivo" hidden></div>
   </section>
 
   <!-- Mi zona -->
@@ -105,7 +106,14 @@
         <span><i style="background:var(--derecha)"></i>Derecha</span>
         <span><i style="background:var(--internacional)"></i>Internacional</span>
       </div>
+      <p>En la barra, el tramo <strong>Internacional</strong> se enciende cuando la noticia la cuentan medios de fuera de España; los medios extranjeros también tienen su orientación aproximada, para ver si la recogen medios de distinto signo en otros países.</p>
       <p class="nota">La clasificación de cada medio es aproximada. El titular se toma, cuando existe, de una agencia o un medio público. Los titulares de medios de otros países son traducciones automáticas: al abrir una noticia ves también el titular original. Los medios estatales o públicos llevan una etiqueta para que lo tengas en cuenta. Pulsa una noticia para ver cómo la titula cada medio y leerla en su web.</p>
+    </article>
+    <article class="ficha">
+      <h2 class="ficha-titulo">Avisos de noticias importantes</h2>
+      <p>Recibe un aviso cuando una noticia la confirman muchos medios o medios de varios países (como mucho, uno cada vez que hay algo realmente destacado).</p>
+      <p><button type="button" class="boton-aviso" id="activar-avisos">Activar avisos</button></p>
+      <p class="nota" id="avisos-estado">Funciona mejor con la app instalada en la pantalla de inicio. En los navegadores que no permiten comprobar noticias en segundo plano (por ejemplo, en iPhone), los avisos solo llegan mientras la app sigue abierta aunque no la estés mirando.</p>
     </article>
     <article class="ficha">
       <h2 class="ficha-titulo">Medios consultados</h2>
@@ -146,7 +154,7 @@
     <button class="noticia-cabeza" type="button" aria-expanded="false">
       <span class="noticia-foto"><img alt="" loading="lazy" referrerpolicy="no-referrer"></span>
       <span class="noticia-texto">
-        <span class="noticia-meta"><span class="noticia-seccion"></span><span class="noticia-hora"></span></span>
+        <span class="noticia-meta"><span class="noticia-seccion"></span><span class="noticia-hora"></span><span class="etiqueta-traducido" hidden>Traducido</span></span>
         <span class="noticia-titulo"></span>
         <span class="noticia-resumen"></span>
         <span class="noticia-contraste">

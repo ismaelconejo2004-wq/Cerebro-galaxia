@@ -77,6 +77,9 @@
   function crearNoticia(n, estilo, esLocal) {
     var art = $("plantilla-noticia").content.firstElementChild.cloneNode(true);
     art.classList.add(estilo);
+    if (n.id && !esLocal) art.id = "n-" + n.id;
+    // Titular traducido automáticamente (viene de un medio en otro idioma): se avisa en la propia tarjeta
+    if (n.cobertura.some(function (c) { return c.original && c.titulo === n.titulo; })) art.querySelector(".etiqueta-traducido").hidden = false;
     var seccion = art.querySelector(".noticia-seccion");
     seccion.textContent = esLocal ? (n.cobertura[0] ? n.cobertura[0].fuente : "") : n.seccion;
     art.querySelector(".noticia-hora").textContent = haceCuanto(n.ultima);
@@ -85,12 +88,18 @@
     if (estilo !== "fila" && n.resumen) res.textContent = n.resumen; else res.remove();
 
     var foto = art.querySelector(".noticia-foto"), img = foto.querySelector("img");
-    // Sin foto del medio: recuadro con la inicial de la sección, para que todas las noticias tengan imagen
+    // Sin foto del medio: portada tipográfica, como la de un periódico de papel
     function marcador() {
       img.remove(); foto.classList.add("marcador");
       var nombre = (esLocal ? (n.cobertura[0] ? n.cobertura[0].fuente : "") : n.seccion) || "Noticia";
-      foto.appendChild(el("span", "marcador-letra", nombre.charAt(0)));
+      if (estilo === "fila") {
+        foto.appendChild(el("span", "marcador-letra", nombre.charAt(0)));
+        return;
+      }
+      foto.classList.add("tipografica");
       foto.appendChild(el("span", "marcador-texto", nombre));
+      foto.appendChild(el("span", "marcador-titular", n.titulo));
+      foto.appendChild(el("span", "marcador-pie", "Diario Contrastado"));
     }
     art.classList.add("con-foto");
     if (n.imagen && enlaceSeguro(n.imagen)) {
@@ -241,15 +250,31 @@
   function pintarNoticias() {
     var cont = $("lista");
     if (!datos) { esqueleto(cont, 4); return; }
-    var base = delAmbito();
+    var enArchivo = !!archivo.dia && estado.vista === "Portada";
+    if (!enArchivo) archivo.dia = null;
+    var base = enArchivo ? archivo.noticias : delAmbito();
     pintarSecciones(base);
     pintarPaises(base);
+    pintarArchivo();
     document.querySelectorAll(".orden:not(.orden-zona) button").forEach(function (b) {
       b.setAttribute("aria-pressed", b.dataset.orden === estado.orden ? "true" : "false");
     });
     cont.textContent = "";
     var ns = filtrar(base);
     var buscando = !!(busqueda.q || busqueda.pais);
+
+    if (enArchivo) {  // edición de un día anterior
+      var cab = el("div", "archivo-cabecera");
+      cab.appendChild(el("h2", "titulo-bloque", "Edición del " + fechaLarga(archivo.dia)));
+      var volver = el("button", "chip", "Volver a hoy");
+      volver.type = "button";
+      volver.addEventListener("click", function () { archivo.dia = null; pintarNoticias(); window.scrollTo({ top: 0 }); });
+      cab.appendChild(volver);
+      cont.appendChild(cab);
+      if (!ns.length) return vacio(cont, "Nada por aquí", "No hay noticias de ese día con este filtro.");
+      ns.forEach(function (n) { cont.appendChild(crearNoticia(n, "fila")); });
+      return;
+    }
     if (!ns.length) return vacio(cont, "Nada por aquí", buscando ? "No hay noticias que coincidan con la búsqueda." : "No hay noticias con este filtro ahora mismo.");
 
     if (estado.orden === "recientes" || buscando) {
@@ -272,6 +297,7 @@
     var unicas = ns.filter(function (n) { return n.n_fuentes < 2; });
     var conFoto = multi.filter(function (n) { return n.imagen; });
     var primera = conFoto[0] || multi[0] || unicas[0];
+    if (estado.seccion === "Todo" && !estado.solo) pintarEsencial(cont, multi);
     cont.appendChild(crearNoticia(primera, "destacada"));
     var resto = multi.filter(function (n) { return n !== primera; });
     resto.slice(0, 4).forEach(function (n) { cont.appendChild(crearNoticia(n, "tarjeta")); });
@@ -285,6 +311,117 @@
       sueltas.forEach(function (n) { cont.appendChild(crearNoticia(n, "fila")); });
     }
   }
+
+  // "Lo esencial": las 4 noticias de las últimas 24 h que más medios y países confirman
+  function peso(n) { return n.n_fuentes + 1.5 * ((n.n_paises || 1) - 1); }
+  function pintarEsencial(cont, multi) {
+    var dia = Date.now() - 24 * 3600000;
+    var top = multi.filter(function (n) { return new Date(n.ultima).getTime() > dia && n.n_fuentes >= 3; })
+      .sort(function (a, b) { return peso(b) - peso(a); }).slice(0, 4);
+    if (top.length < 2) return;
+    var caja = el("section", "esencial");
+    caja.setAttribute("aria-label", "Lo esencial");
+    caja.appendChild(el("h2", "esencial-titulo", "Lo esencial"));
+    var ol = el("ol", "esencial-lista");
+    top.forEach(function (n) {
+      var li = el("li"), b = el("button", "esencial-item");
+      b.type = "button";
+      b.appendChild(el("span", "esencial-texto", n.titulo));
+      b.appendChild(el("span", "esencial-meta", n.n_fuentes + " medios" + (n.n_paises > 1 ? " · " + n.n_paises + " países" : "") + " · " + haceCuanto(n.ultima)));
+      b.addEventListener("click", function () {
+        var art = document.getElementById("n-" + n.id);
+        if (!art) return;
+        var cabeza = art.querySelector(".noticia-cabeza");
+        if (cabeza.getAttribute("aria-expanded") !== "true") cabeza.click();
+        art.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      li.appendChild(b); ol.appendChild(li);
+    });
+    caja.appendChild(ol);
+    cont.appendChild(caja);
+  }
+
+  // ---------------------------------------------------------------- archivo de días anteriores
+  var archivo = { indice: null, dia: null, noticias: [] };
+  function fechaLarga(iso) {
+    return new Date(iso + "T12:00:00").toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
+  }
+  function cargarIndiceArchivo() {
+    fetch("datos/archivo/indice.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+      .then(function (d) { archivo.indice = d; pintarArchivo(); })
+      .catch(function () {});
+  }
+  function abrirDia(fecha) {
+    fetch("datos/archivo/" + fecha + ".json", { cache: "no-cache" })
+      .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+      .then(function (d) {
+        archivo.dia = fecha; archivo.noticias = d.noticias || [];
+        estado.seccion = "Todo"; busqueda.q = ""; busqueda.pais = ""; $("buscar").value = "";
+        pintarNoticias(); window.scrollTo({ top: 0, behavior: "smooth" });
+      })
+      .catch(function () { avisoTemporal("No se pudo abrir esa edición"); });
+  }
+  function pintarArchivo() {
+    var caja = $("archivo");
+    var hoyIso = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Madrid" });
+    var dias = archivo.indice ? archivo.indice.dias.filter(function (d) { return d.fecha !== hoyIso; }) : [];
+    caja.hidden = estado.vista !== "Portada" || !!archivo.dia || !dias.length;
+    if (caja.hidden) return;
+    caja.textContent = "";
+    caja.appendChild(el("h2", "titulo-bloque", "Ediciones anteriores"));
+    var fila = el("div", "archivo-dias");
+    dias.forEach(function (d) {
+      var b = el("button", "chip", new Date(d.fecha + "T12:00:00").toLocaleDateString("es-ES", { weekday: "short", day: "numeric", month: "short" }));
+      b.type = "button";
+      if (d.titular) b.title = d.titular;
+      b.addEventListener("click", function () { abrirDia(d.fecha); });
+      fila.appendChild(b);
+    });
+    caja.appendChild(fila);
+  }
+
+  // ---------------------------------------------------------------- avisos de noticias importantes
+  function esImportante(n) { return n.nivel === "contrastada" && (n.n_fuentes >= 7 || (n.n_paises || 1) >= 4); }
+  function avisar(d) {
+    if (!("Notification" in window) || Notification.permission !== "granted" || !("serviceWorker" in navigator)) return;
+    var candidatas = d.noticias.filter(esImportante).filter(function (n) { return Date.now() - new Date(n.ultima).getTime() < 6 * 3600000; });
+    if (!candidatas.length) return;
+    caches.open("periodico-avisos").then(function (c) {
+      return c.match("avisados").then(function (r) { return r ? r.json() : []; }).then(function (vistos) {
+        var nueva = candidatas.filter(function (n) { return vistos.indexOf(n.id) < 0; })[0];
+        if (!nueva) return;
+        vistos.push(nueva.id);
+        return c.put("avisados", new Response(JSON.stringify(vistos.slice(-200)))).then(function () {
+          return navigator.serviceWorker.ready.then(function (reg) {
+            return reg.showNotification(nueva.titulo, { body: nueva.n_fuentes + " medios" + (nueva.n_paises > 1 ? " de " + nueva.n_paises + " países" : ""), tag: nueva.id, icon: "iconos/icono-192.png", badge: "iconos/icono-192.png", data: { url: "./#n-" + nueva.id } });
+          });
+        });
+      });
+    }).catch(function () {});
+  }
+  function pintarEstadoAvisos() {
+    var b = $("activar-avisos"), t = $("avisos-estado");
+    if (!("Notification" in window) || !("serviceWorker" in navigator)) { b.disabled = true; b.textContent = "Avisos no disponibles en este navegador"; return; }
+    if (Notification.permission === "granted") { b.disabled = true; b.textContent = "Avisos activados"; }
+    else if (Notification.permission === "denied") { b.disabled = true; b.textContent = "Avisos bloqueados en el navegador"; t.textContent = "Para activarlos, permite las notificaciones de esta web en los ajustes del navegador."; }
+  }
+  $("activar-avisos").addEventListener("click", function () {
+    if (!("Notification" in window)) return;
+    Notification.requestPermission().then(function (p) {
+      pintarEstadoAvisos();
+      if (p !== "granted") return;
+      // Comprobación en segundo plano (Chrome/Android con la app instalada); si no existe, solo avisa con la app abierta
+      navigator.serviceWorker.ready.then(function (reg) {
+        if (reg.periodicSync) return reg.periodicSync.register("noticias", { minInterval: 60 * 60 * 1000 });
+      }).catch(function () {});
+      // marca lo de ahora como ya visto para no avisar de golpe de noticias viejas
+      if (datos) caches.open("periodico-avisos").then(function (c) {
+        return c.put("avisados", new Response(JSON.stringify(datos.noticias.filter(esImportante).map(function (n) { return n.id; }))));
+      }).catch(function () {});
+    });
+  });
+  pintarEstadoAvisos();
 
   function pintarFuentes() {
     var cont = $("lista-fuentes");
@@ -481,6 +618,7 @@
         }
         if (!datos) { aplicar(d); return; }
         if (d.generado === datos.generado) { pintarEstado(); return; }
+        avisar(d); cargarIndiceArchivo();
         cargandoLocal = null; if (estado.vista === "Mi zona") cargarLocal();
         if (window.scrollY < 80 && !hayAbiertas()) aplicar(d);
         else { pendiente = d; $("aviso-nuevas").hidden = false; }
@@ -536,13 +674,22 @@
     b.addEventListener("click", function () { estado.orden = b.dataset.orden; guardarPrefs(); pintarNoticias(); });
   });
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") cargar(false); });
-  setInterval(function () { if (document.visibilityState === "visible") cargar(false); }, CADA_MS);
+  // con los avisos activados también se comprueba con la app en segundo plano
+  setInterval(function () {
+    if (document.visibilityState === "visible" || ("Notification" in window && Notification.permission === "granted")) cargar(false);
+  }, CADA_MS);
   setInterval(function () { if (datos) pintarEstado(); }, 60 * 1000);
 
   pintarPestanas();
   pintarNoticias();
   if (estado.vista === "Mi zona") { pintarZona(); cargarLocal(); }
-  cargar(false);
+  cargar(false).then(function () {
+    // enlace directo a una noticia (por ejemplo, desde un aviso): se abre y se muestra
+    var m = /^#n-([0-9a-f]+)$/.exec(location.hash);
+    var art = m && document.getElementById("n-" + m[1]);
+    if (art) { art.querySelector(".noticia-cabeza").click(); art.scrollIntoView({ block: "start" }); }
+  });
+  cargarIndiceArchivo();
 
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     navigator.serviceWorker.register("sw.js").catch(function () {});
