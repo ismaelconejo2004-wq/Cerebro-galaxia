@@ -67,6 +67,13 @@ Reglas para cualquier cambio de código del juego (repositorio de GitHub: `origi
 - No incluyas en commits `.obsidian/workspace.json` ni archivos con claves o contraseñas (.env, etc.).
 - Al acabar, avisa al usuario de forma breve: qué se cambió, que se creó el commit y que ya está en GitHub.
 
+### Webs publicadas (cada una en su propio repositorio de GitHub)
+El código vive en la bóveda, pero cada web se publica desde su propio repositorio. Tras el `git push origin main`, si cambiaste su carpeta, súbela también a su web (sin crear ramas):
+- **DailyNews** (periódico, `proyectos/periodico/`) → https://ismaelconejo2004-wq.github.io/DailyNews/
+  `git push https://github.com/ismaelconejo2004-wq/DailyNews.git $(git subtree split --prefix proyectos/periodico):refs/heads/main`
+- **Brain** (app de estudio, `proyectos/app-estudio/`) → https://ismaelconejo2004-wq.github.io/Brain/
+  `git push https://github.com/ismaelconejo2004-wq/Brain.git $(git subtree split --prefix proyectos/app-estudio):refs/heads/main`
+
 ## Skills de la bóveda (.claude/skills/)
 vault-captura (apuntar rápido) · vault-diario (nota del día) · vault-inbox (procesar inbox/) · vault-nota (crear notas con plantilla) · vault-proyecto (proyectos) · vault-buscar (consultar) · vault-revision-semanal · vault-mantenimiento (auditoría).
 
