@@ -28,16 +28,32 @@ prioridad: media
 | 2026-12-02 | Diferencia frente a NotebookLM/Quizlet: "te lleva hasta el examen" (plan + repaso + avisos) y enfoque España | Generar tarjetas con IA ya no diferencia |
 | 2026-12-02 | Precio: gratis + ~3,99 €/mes estudiante + pase de exámenes ~6 € | Aprobado por Ismael; a validar con estudiantes |
 | 2026-12-02 | Primera versión con 9 pantallas: Primer minuto, Hoy, Asignatura, Añadir material, Apunte limpio + tutor, Tarjetas y test creados, Repaso, Examen y plan, Modo foco | Cubren todos los requisitos 🟢 |
+| 2026-12-02 | Décima pantalla: Ajustes (tema automático/claro/oscuro/sepia, idioma español/catalán/inglés, plan de pago, cuenta de Google, IA, copia de datos) | Pedido por Ismael |
+| 2026-12-02 | App web instalable sin servidor propio, publicada junto al periódico en `/estudio/` | Gratis, funciona en iPhone y Android, igual que [[diario-contrastado]] |
+| 2026-12-02 | Datos guardados en el propio dispositivo; con Google, copia en un archivo del Drive del estudiante (permiso "drive.file") | Sin base de datos que pagar ni mantener; privado |
+| 2026-12-02 | Funciona sin IA (reglas sencillas + lectura de fotos/PDF en el navegador); con IA usa Claude (Opus 5.5) | La app sirve desde el primer día; la IA mejora el resultado |
+| 2026-12-02 | Clave de IA en un servidor intermedio gratuito (Cloudflare Worker), nunca en el móvil | Seguridad: la clave no se puede robar desde la app |
+| 2026-12-02 | Repetición espaciada con el algoritmo FSRS (el de Anki) | Es el estándar actual y es abierto |
+| 2026-12-02 | Nombre provisional "Estudio" | Hasta que Ismael elija nombre |
 
 ## ✅ Próximos pasos
 - [x] Identificar requisitos a partir del perfil de usuario → [[requisitos-app-estudio]] (2026-12-02)
 - [x] Revisar la lista de requisitos y marcar si cambia alguna prioridad (2026-12-02)
 - [x] Proponer las pantallas de la primera versión (2026-12-02): https://claude.ai/artifact/119TXwmCVyakEx2hEQTmRR
-- [ ] Revisar las pantallas y pedir cambios
+- [x] Construir la primera versión con pestaña de Ajustes (2026-12-02): https://ismaelconejo2004-wq.github.io/Cerebro-galaxia/estudio/
+- [ ] Probarla en el móvil e instalarla en la pantalla de inicio
+- [ ] Conectar Google: crear proyecto en Google Cloud y rellenar `web/js/config.js` (te guía Claude)
+- [ ] Conectar la IA: cuenta en Anthropic + Cloudflare Worker (`servidor/ia-worker.js`) y rellenar `IA_SERVIDOR`
+- [ ] Buzón de reenvío del correo del profe (Cloudflare Email Workers)
+- [ ] Pagos del plan Estudiante y del Pase de exámenes
 - [ ] Hablar con 5-10 estudiantes (amigos, hermanos, compañeros) y validar los 3 dolores principales
 - [ ] Probar NotebookLM y Quizlet una tarde para ver qué hacen bien y qué falta
-- [ ] Ponerle nombre a la app (en las pantallas aparece como [Nombre])
-- [ ] Construir la primera versión (solo requisitos 🟢)
+- [ ] Ponerle nombre definitivo a la app (provisional: "Estudio")
+
+## 📂 Dónde está
+- Código: `proyectos/app-estudio/web/` (textos en los 3 idiomas en `js/i18n.js`, ajustes de Google e IA en `js/config.js`)
+- Servidor de IA (por instalar): `proyectos/app-estudio/servidor/ia-worker.js`
+- Publicación: la misma automatización del periódico (`.github/workflows/periodico.yml`) la sube a `/estudio/`
 
 ## 🔗 Relacionado
 - Notas: [[conversor-apuntes-flashcards]] (idea original) · [[inicio]]
