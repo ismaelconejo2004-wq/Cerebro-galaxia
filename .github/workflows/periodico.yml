@@ -21,6 +21,7 @@ on:
     branches: [main]
     paths:
       - "proyectos/periodico/**"
+      - "proyectos/app-estudio/web/**"
       - ".github/workflows/periodico.yml"
 
 permissions:
@@ -41,7 +42,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: proyectos/periodico
+          sparse-checkout: |
+            proyectos/periodico
+            proyectos/app-estudio/web
 
       - uses: actions/setup-python@v5
         with:
@@ -55,6 +58,12 @@ jobs:
 
       - name: Marcar la versión (para que el móvil no mezcle versiones)
         run: sed -i "s/__VERSION__/${GITHUB_SHA::7}/g" proyectos/periodico/web/index.html proyectos/periodico/web/sw.js
+
+      # La app de estudio se publica en la misma web, en la dirección /estudio/
+      - name: Añadir la app de estudio
+        run: |
+          cp -r proyectos/app-estudio/web proyectos/periodico/web/estudio
+          find proyectos/periodico/web/estudio -type f \( -name "*.html" -o -name "*.js" \) -exec sed -i "s/__VERSION__/${GITHUB_SHA::7}/g" {} +
 
       - uses: actions/configure-pages@v5
 
