@@ -1,4 +1,4 @@
-// Servidor intermedio de IA para la app de estudio (Cloudflare Workers, plan gratuito).
+// Servidor intermedio de IA para Brain (la app de estudio) (Cloudflare Workers, plan gratuito).
 // Para qué sirve: la app llama aquí en vez de a Anthropic directamente, y este servidor
 // añade la clave secreta. Así la clave nunca está en el móvil de los estudiantes.
 //
