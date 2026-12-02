@@ -1,0 +1,44 @@
+# App de estudio: publica la carpeta web/ en GitHub Pages.
+#
+# Este archivo NO funciona dentro de la bóveda (Cerebro-galaxia): está pensado para
+# el repositorio propio de la app (github.com/ismaelconejo2004-wq/estudio), donde
+# esta carpeta proyectos/app-estudio/ se sube como raíz con:
+#   git subtree split --prefix proyectos/app-estudio -b estudio-publicar
+#   git push estudio estudio-publicar:main
+name: App de estudio - publicar
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Marcar la versión (para que el móvil no mezcle versiones)
+        run: find web -type f \( -name "*.html" -o -name "*.js" \) -exec sed -i "s/__VERSION__/${GITHUB_SHA::7}/g" {} +
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+
+      - name: Publicar
+        id: publicar
+        uses: actions/deploy-pages@v4
