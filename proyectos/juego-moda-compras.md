@@ -28,6 +28,9 @@ prioridad: media
 | 2026-12-02 | La ropa entra de **dos formas**: catálogo preparado con prendas reales en cada tienda + pegar el enlace de una prenda | Se puede jugar desde el primer minuto y cada uno añade lo que le gusta |
 | 2026-12-02 | Estilo visual de juego de tiendas clásico: móvil en horizontal, muñeca ilustrada (ojos grandes, pelo largo), calle de tiendas al atardecer en rosas y morados, probador con cortina | Ismael lo quiere "más realista", como los juegos de "Adicta a las compras"; dibujos propios, sin copiar los de esos juegos |
 | 2026-12-02 | Prendas dibujadas con los detalles de la prenda real: corte, cuello, botones, costuras, bolsillos, plisados, brillo satinado, estampado (rayas, cuadros, flores). Cada prenda tiene su dibujo "plano" (como la foto de la tienda) y una ficha con lo que se copió de la real | Ismael quiere que se reconozca la prenda de la web sin llegar a recortar la foto |
+| 2026-12-02 | La muñeca tiene medidas reales (constitución y altura) y cada prenda se dibuja desde ellas, con sombras, arrugas y capas | Ismael: "que no se vea como imágenes superpuestas" |
+| 2026-12-02 | Pantalla «Mi personaje»: nombre, piel (10), ojos, pelo, 8 peinados, constitución (delgada/media/curvy/grande), altura, pecas, lunar, labios, colorete, gafas | Pedido por Ismael |
+| 2026-12-02 | Categorías nuevas Abrigos y Complementos; ~20 prendas por tienda (122 en total) | Pedido por Ismael: más prendas |
 
 ## ⚠️ A tener en cuenta (ropa real)
 - **Las tiendas no ofrecen sus catálogos para otras apps.** Leer sus webs de forma automática va contra sus condiciones y suelen bloquearlo. Lo más viable: **pegar el enlace de una prenda** y que el juego saque nombre, precio y foto; o un catálogo pequeño que se rellena a mano/semiautomático.
