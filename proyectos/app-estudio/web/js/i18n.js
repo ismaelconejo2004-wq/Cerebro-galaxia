@@ -2,7 +2,7 @@
 var I18N = { idioma: "es" };
 
 I18N.es = {
-  "app.nombre": "Estudio",
+  "app.nombre": "Brain",
   "nav.hoy": "Hoy", "nav.asignaturas": "Asignaturas", "nav.repasar": "Repasar", "nav.plan": "Plan", "nav.ajustes": "Ajustes",
   "comun.anadir": "Añadir", "comun.cerrar": "Cerrar", "comun.empezar": "Empezar", "comun.guardado": "Guardado", "comun.guardar": "Guardar",
   "comun.pensando": "Pensando…", "comun.pronto": "Próximamente", "comun.siguiente": "Siguiente", "comun.volver": "Volver",
@@ -140,7 +140,7 @@ I18N.es = {
 };
 
 I18N.ca = {
-  "app.nombre": "Estudi",
+  "app.nombre": "Brain",
   "nav.hoy": "Avui", "nav.asignaturas": "Assignatures", "nav.repasar": "Repassar", "nav.plan": "Pla", "nav.ajustes": "Ajustos",
   "comun.anadir": "Afegir", "comun.cerrar": "Tancar", "comun.empezar": "Començar", "comun.guardado": "Desat", "comun.guardar": "Desar",
   "comun.pensando": "Pensant…", "comun.pronto": "Aviat", "comun.siguiente": "Següent", "comun.volver": "Tornar",
@@ -278,7 +278,7 @@ I18N.ca = {
 };
 
 I18N.en = {
-  "app.nombre": "Study",
+  "app.nombre": "Brain",
   "nav.hoy": "Today", "nav.asignaturas": "Subjects", "nav.repasar": "Review", "nav.plan": "Plan", "nav.ajustes": "Settings",
   "comun.anadir": "Add", "comun.cerrar": "Close", "comun.empezar": "Start", "comun.guardado": "Saved", "comun.guardar": "Save",
   "comun.pensando": "Thinking…", "comun.pronto": "Coming soon", "comun.siguiente": "Next", "comun.volver": "Back",

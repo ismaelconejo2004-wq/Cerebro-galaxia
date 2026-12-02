@@ -1,6 +1,6 @@
 {
-  "name": "Estudio",
-  "short_name": "Estudio",
+  "name": "Brain",
+  "short_name": "Brain",
   "description": "Tus asignaturas, apuntes, tarjetas de repaso y un plan de estudio que se ajusta solo.",
   "lang": "es",
   "start_url": "./#/hoy",

@@ -1,11 +1,11 @@
-# App de estudio: publica la carpeta web/ en GitHub Pages.
+# Brain (app de estudio): publica la carpeta web/ en GitHub Pages.
 #
 # Este archivo NO funciona dentro de la bóveda (Cerebro-galaxia): está pensado para
-# el repositorio propio de la app (github.com/ismaelconejo2004-wq/estudio), donde
+# el repositorio propio de la app (github.com/ismaelconejo2004-wq/Brain), donde
 # esta carpeta proyectos/app-estudio/ se sube como raíz con:
-#   git subtree split --prefix proyectos/app-estudio -b estudio-publicar
-#   git push estudio estudio-publicar:main
-name: App de estudio - publicar
+#   git subtree split --prefix proyectos/app-estudio -b brain-publicar
+#   git push https://github.com/ismaelconejo2004-wq/Brain.git brain-publicar:main
+name: Brain - publicar
 
 on:
   push:
