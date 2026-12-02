@@ -4,7 +4,7 @@ Un juego web para vestir a una muñeca con ropa de tiendas reales (ZARA, BERSHKA
 También sirve de planificador de compras: guardas looks, apuntas los precios y ves cuánto te gastas frente a tu presupuesto.
 
 ## Cómo se juega
-- La primera vez se abre «Mi personaje»: eliges nombre, piel, ojos, pelo, peinado, constitución, altura y detalles (pecas, lunar, labios, colorete, gafas). Se cambia cuando quieras tocando tu cara en la calle.
+- La primera vez se abre «Mi personaje»: eliges nombre, piel, ojos, pelo y mechas, peinado, cuerpo (constitución y altura), maquillaje (sombra de ojos, labios, colorete) y detalles (pecas, lunar, cejas, gafas). Se cambia cuando quieras tocando tu cara en la calle.
 - Entra en una tienda, toca las prendas para ponértelas (si tocas otra vez una que ya llevas, te la quitas) y guarda el look.
 - Un vestido sustituye a la parte de arriba y de abajo; el abrigo va encima de todo; puedes llevar un complemento de cada tipo (bolso, gorra o gorro, pañuelo, cinturón, collar).
 - Con «+ Añadir prenda» pegas el enlace de una prenda de la web de la tienda y el juego la dibuja.
@@ -25,9 +25,9 @@ el enlace de cada prenda es una búsqueda en Google dentro de la web de la tiend
 
 ## Cómo está dibujada la ropa
 Todo es paramétrico (SVG escrito por código, sin imágenes): el cuerpo se calcula con las medidas del personaje y la ropa se construye sobre esos mismos puntos.
-- `js/personaje.js`: opciones de personalización (10 pieles, 8 colores de ojos, 10 de pelo, 8 peinados...) y su paso a colores.
+- `js/personaje.js`: opciones de personalización (12 pieles, 12 colores de ojos, 20 de pelo, mechas, 10 peinados, sombras de ojos, 9 labios, cejas...) y su paso a colores.
 - `js/cuerpo.js`: modelo de medidas (hombros, pecho, cintura, cadera, muslo, rodilla, tobillo, brazo, cuello, largo de torso y piernas) según constitución y altura, y dibujo de la piel. El modelo se calcula una vez y se reutiliza.
-- `js/cara.js`: cara, ojos, peinados, pecas, lunar y gafas.
+- `js/cara.js`: cara, ojos, cejas, maquillaje, peinados, mechas, pecas, lunar y gafas.
 - `js/molde.js`: moldes con holgura (ceñida, normal, oversize) para torso, mangas y pantalones.
 - `js/prendas.js` (arriba y abrigos), `js/bajos.js` (pantalones, faldas y vestidos), `js/calzado.js`, `js/complementos.js`: cada prenda es una función `(cuerpo, relleno, tela, opciones) -> SVG`.
 - `js/dibujo.js`: contorno, luz (siempre desde la izquierda), texturas de tela (sarga, canalé, satén, cuero, plumas, lana), sombras de contacto y arrugas de tensión.
