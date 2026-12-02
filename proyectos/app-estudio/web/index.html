@@ -3,6 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// En Android, "viewport-fit=cover" hace que la app se dibuje debajo de los botones del teléfono
+// (atrás, inicio...) y muchos móviles no avisan de cuánto ocupan. Sin él, Android deja la app por encima.
+if (/Android/i.test(navigator.userAgent)) {
+  document.querySelector('meta[name="viewport"]').setAttribute("content", "width=device-width, initial-scale=1");
+  document.documentElement.classList.add("android");
+  // Respaldo: si aun así la app ocupa toda la pantalla (llega hasta abajo del todo, donde están
+  // los botones del teléfono) y el móvil no dice cuánto miden, se deja un hueco de 48 px.
+  var medirHueco = function () {
+    var tapa = window.innerHeight >= screen.height - 30;
+    document.documentElement.classList.toggle("android-tapado", tapa);
+  };
+  medirHueco();
+  window.addEventListener("resize", medirHueco);
+}
+</script>
 <meta name="theme-color" content="#F6F5F1">
 <meta name="description" content="Tus asignaturas, apuntes, tarjetas de repaso y un plan de estudio que se ajusta solo.">
 <title>Brain</title>
