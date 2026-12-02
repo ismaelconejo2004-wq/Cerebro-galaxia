@@ -25,6 +25,8 @@ function fachada(t) {
 const CIUDAD = '<svg aria-hidden="true" class="ciudad" width="844" height="300" viewBox="0 0 844 300"><circle cx="90" cy="40" r="1.6" fill="#FFF"/><circle cx="300" cy="26" r="1.4" fill="#FFF"/><circle cx="520" cy="48" r="1.6" fill="#FFF"/><circle cx="760" cy="30" r="1.4" fill="#FFF"/><circle cx="640" cy="18" r="1.2" fill="#FFF"/><path d="M0 160 L0 110 L40 110 L40 80 L80 80 L80 120 L120 120 L120 60 L150 60 L150 40 L170 40 L170 60 L200 60 L200 130 L250 130 L250 90 L300 90 L300 140 L360 140 L360 70 L400 70 L400 100 L450 100 L450 50 L480 50 L480 30 L500 30 L500 50 L530 50 L530 120 L590 120 L590 84 L640 84 L640 130 L690 130 L690 64 L730 64 L730 110 L790 110 L790 90 L844 90 L844 160 Z" fill="#3A2163" opacity=".85"/><path d="M130 70 h8 v8 h-8z M130 90 h8 v8 h-8z M460 60 h8 v8 h-8z M460 80 h8 v8 h-8z M700 76 h8 v8 h-8z M370 84 h8 v8 h-8z" fill="#F7C96B"/></svg>';
 
 export function calle(raiz) {
+  // La primera vez se abre «Mi personaje» para crear a tu muñeca
+  if (!estado.personajeVisto) { location.hash = '#personaje'; return; }
   const pintar = () => {
     const vis = TIENDAS.slice(desde, desde + VISIBLES);
     const otras = todasLasPrendas().filter((p) => p.tienda === 'otra').length;
@@ -35,7 +37,7 @@ export function calle(raiz) {
         <div class="tiendas">${vis.map(fachada).join('')}</div>
         <div class="muneca-calle">${dibujarMuneca({ ...opcionesLook(estado.actual), size: 300 })}</div>
         <header class="cabecera">
-          <div class="avatar"><span class="avatar-cara"></span><span>Lía</span></div>
+          <a class="avatar" href="#personaje" aria-label="Mi personaje: ${esc(estado.personaje.nombre)}. Toca para cambiarlo"><span class="avatar-cara">${dibujarMuneca({ personaje: estado.personaje, only: 'cara', etiqueta: 'Tu cara' })}</span><span class="avatar-nombre">${esc(estado.personaje.nombre)}</span></a>
           <h1 class="titulo-pildora" tabindex="-1">Calle de la Moda</h1>
           <button type="button" class="pildora pildora-oro" data-presupuesto aria-label="Cambiar el presupuesto, ahora ${esc(formatoPrecio(estado.presupuesto))}">Presupuesto ${esc(formatoPrecio(estado.presupuesto))}</button>
           <a class="pildora pildora-blanca" href="#armario">Mi armario</a>

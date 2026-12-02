@@ -5,7 +5,8 @@ const CACHE = 'calle-de-la-moda-' + VERSION;
 const ARCHIVOS = [
   './', 'index.html', 'manifest.webmanifest', 'icono.svg', 'css/estilos.css',
   'js/app.js', 'js/catalogo.js', 'js/estado.js', 'js/leer-enlace.js', 'js/muneca.js', 'js/ui.js',
-  'js/vistas/calle.js', 'js/vistas/probador.js', 'js/vistas/anadir.js', 'js/vistas/armario.js', 'js/vistas/ficha.js'
+  'js/geom.js', 'js/dibujo.js', 'js/personaje.js', 'js/cuerpo.js', 'js/cara.js', 'js/molde.js', 'js/prendas.js', 'js/bajos.js', 'js/calzado.js', 'js/complementos.js',
+  'js/vistas/calle.js', 'js/vistas/probador.js', 'js/vistas/anadir.js', 'js/vistas/armario.js', 'js/vistas/ficha.js', 'js/vistas/personaje.js'
 ];
 
 self.addEventListener('install', (e) => {

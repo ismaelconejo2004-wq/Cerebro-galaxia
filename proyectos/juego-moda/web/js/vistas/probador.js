@@ -2,7 +2,7 @@
 import { tiendaPorId, CATEGORIAS } from '../catalogo.js';
 import { dibujarMuneca } from '../muneca.js';
 import {
-  estado, prendaPorId, prendasDeTienda, precioDe, formatoPrecio, leerPrecio, ponerPrecio, ponerPrenda,
+  estado, prendaPorId, prendasDeTienda, precioDe, formatoPrecio, leerPrecio, ponerPrecio, alternarPrenda, estaPuesta,
   guardarLook, totalDeLook, opcionesLook, opcionesPrenda, soloDe
 } from '../estado.js';
 import { esc, dialogo, aviso, pedirPrecio, ICONO_ATRAS } from '../ui.js';
@@ -17,8 +17,6 @@ export function probador(raiz, tiendaId) {
   const tienda = tiendaPorId(tiendaId);
   if (!tienda) { location.hash = '#calle'; return; }
   if (tiendaActual !== tienda.id) { tiendaActual = tienda.id; seleccion = null; }
-
-  const puestas = () => [estado.actual.top, estado.actual.bottom, estado.actual.shoes];
 
   const pintar = () => {
     const prev = raiz.querySelector('.rejilla');
@@ -49,10 +47,10 @@ export function probador(raiz, tiendaId) {
           </div>
           <div class="rejilla" tabindex="0" role="group" aria-label="Prendas de la tienda">
             ${lista.length ? lista.map((p) => {
-              const puesta = puestas().includes(p.id) && !(p.categoria === 'Arriba' && prendaPorId(estado.actual.bottom) && prendaPorId(estado.actual.bottom).categoria === 'Vestidos');
+              const puesta = estaPuesta(p);
               return `
               <div class="tarjeta ${puesta ? 'puesta' : ''}">
-                <button type="button" class="tarjeta-pon" data-pon="${esc(p.id)}" aria-pressed="${puesta}" aria-label="Probar ${esc(p.nombre)}">
+                <button type="button" class="tarjeta-pon" data-pon="${esc(p.id)}" aria-pressed="${puesta}" aria-label="${puesta ? 'Quitarte' : 'Probar'} ${esc(p.nombre)}">
                   <span class="tarjeta-dibujo">${dibujarMuneca({ ...opcionesPrenda(p, { only: soloDe(p) }), etiqueta: p.nombre })}</span>
                   <span class="tarjeta-nombre">${esc(p.nombre)}</span>
                 </button>
@@ -90,7 +88,7 @@ export function probador(raiz, tiendaId) {
     if (pon) {
       const p = prendaPorId(pon.dataset.pon);
       if (!p) return;
-      ponerPrenda(p);
+      alternarPrenda(p);
       seleccion = p.id;
       pintar();
       const nuevo = raiz.querySelector(`[data-pon="${CSS.escape(p.id)}"]`);

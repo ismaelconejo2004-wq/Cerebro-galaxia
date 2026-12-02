@@ -4,6 +4,7 @@ import { probador } from './vistas/probador.js';
 import { anadir } from './vistas/anadir.js';
 import { armario } from './vistas/armario.js';
 import { ficha } from './vistas/ficha.js';
+import { personaje } from './vistas/personaje.js';
 
 const ANCHO = 844;
 const ALTO = 390;
@@ -22,7 +23,7 @@ window.addEventListener('resize', escalar);
 window.addEventListener('orientationchange', () => setTimeout(escalar, 150));
 escalar();
 
-const RUTAS = { calle, probador, anadir, armario, ficha };
+const RUTAS = { calle, probador, anadir, armario, ficha, personaje };
 
 function ir() {
   const trozos = decodeURIComponent(location.hash.replace(/^#\/?/, '')).split('/');
