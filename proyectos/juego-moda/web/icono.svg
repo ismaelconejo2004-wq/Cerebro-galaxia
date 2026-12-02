@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Calle de la Moda">
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4B2A7B"/>
+      <stop offset="0.6" stop-color="#B0136E"/>
+      <stop offset="1" stop-color="#E46F9E"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#fondo)"/>
+  <!-- zona segura central para icono maskable -->
+  <!-- vestido colgado de una percha -->
+  <path d="M256 150 L256 128 Q256 108 276 108 Q296 108 296 90 Q296 72 276 72" fill="none" stroke="#F7C96B" stroke-width="12" stroke-linecap="round"/>
+  <path d="M256 150 L150 212 Q140 220 154 222 L358 222 Q372 220 362 212 Z" fill="none" stroke="#F7C96B" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M206 236 Q256 270 306 236 L322 320 L384 440 Q256 470 128 440 L190 320 Z" fill="#FFFFFF"/>
+  <path d="M190 320 L322 320" stroke="#B0136E" stroke-width="10" stroke-linecap="round"/>
+  <path d="M232 340 Q216 400 190 446 M280 340 Q296 400 322 446" stroke="#E46F9E" stroke-width="8" stroke-linecap="round" fill="none" opacity=".7"/>
+</svg>

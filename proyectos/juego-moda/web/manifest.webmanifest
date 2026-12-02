@@ -1,0 +1,16 @@
+{
+  "name": "Calle de la Moda",
+  "short_name": "Calle de la Moda",
+  "description": "Viste a tu muñeca con ropa de tiendas reales y planifica tus compras.",
+  "lang": "es",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#2B1838",
+  "theme_color": "#2B1838",
+  "icons": [
+    { "src": "icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
