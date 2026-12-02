@@ -31,6 +31,7 @@ prioridad: media
 | 2026-12-02 | La muñeca tiene medidas reales (constitución y altura) y cada prenda se dibuja desde ellas, con sombras, arrugas y capas | Ismael: "que no se vea como imágenes superpuestas" |
 | 2026-12-02 | Pantalla «Mi personaje»: nombre, piel (10), ojos, pelo, 8 peinados, constitución (delgada/media/curvy/grande), altura, pecas, lunar, labios, colorete, gafas | Pedido por Ismael |
 | 2026-12-02 | Categorías nuevas Abrigos y Complementos; ~20 prendas por tienda (122 en total) | Pedido por Ismael: más prendas |
+| 2026-12-02 | Tacones de salón en 3/4 (punta afilada, empeine al aire, aguja visible); 20 colores de pelo, mechas, 10 peinados, maquillaje (sombra de ojos, 9 labios), cejas | Pedido por Ismael: "que los tacones parezcan tacones" y más personalización |
 
 ## ⚠️ A tener en cuenta (ropa real)
 - **Las tiendas no ofrecen sus catálogos para otras apps.** Leer sus webs de forma automática va contra sus condiciones y suelen bloquearlo. Lo más viable: **pegar el enlace de una prenda** y que el juego saque nombre, precio y foto; o un catálogo pequeño que se rellena a mano/semiautomático.
