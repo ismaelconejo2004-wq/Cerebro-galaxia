@@ -26,6 +26,7 @@ prioridad: media
 | 2026-12-02 | Repositorio: github.com/ismaelconejo2004-wq/Adicta-a-las-compras | Creado por Ismael |
 | 2026-12-02 | La ropa se ve **dibujada** sobre la muñeca (mismo tipo y color que la prenda real) y la foto real, el precio y el enlace salen al lado | Se ve uniforme y bonito; recortar fotos reales queda mal encajado |
 | 2026-12-02 | La ropa entra de **dos formas**: catálogo preparado con prendas reales en cada tienda + pegar el enlace de una prenda | Se puede jugar desde el primer minuto y cada uno añade lo que le gusta |
+| 2026-12-02 | Estilo visual de juego de tiendas clásico: móvil en horizontal, muñeca ilustrada (ojos grandes, pelo largo), calle de tiendas al atardecer en rosas y morados, probador con cortina | Ismael lo quiere "más realista", como los juegos de "Adicta a las compras"; dibujos propios, sin copiar los de esos juegos |
 
 ## ⚠️ A tener en cuenta (ropa real)
 - **Las tiendas no ofrecen sus catálogos para otras apps.** Leer sus webs de forma automática va contra sus condiciones y suelen bloquearlo. Lo más viable: **pegar el enlace de una prenda** y que el juego saque nombre, precio y foto; o un catálogo pequeño que se rellena a mano/semiautomático.
