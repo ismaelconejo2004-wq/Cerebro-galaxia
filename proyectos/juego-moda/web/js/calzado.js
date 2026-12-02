@@ -11,7 +11,7 @@ function pie(c, m, estilo, col, l) {
   const Xs = (dx) => cx + l * dx;
   const sombra = (d, w = 6, op = 0.2) => [{ d, w, op }];
   const sueloD = (a, b, alto, colr) => fl(pol([[Xs(-a), yp - alto], [Xs(a), yp - alto], [Xs(b), yp], [Xs(-b), yp]]), colr);
-  caja(c, cx - 30, yp - 90, cx + 30, yp + 2);
+  caja(c, cx - 30, yp - 90, cx + 30, yp + (estilo === 'tacones' ? 7 : 2));
   let s = '';
 
   if (estilo === 'botas' || estilo === 'botines' || estilo === 'altas') {
@@ -46,11 +46,19 @@ function pie(c, m, estilo, col, l) {
     return s;
   }
   if (estilo === 'tacones') {
-    const tacon = pol([[Xs(-2.8), yA + 4], [Xs(2.8), yA + 4], [Xs(1.2), yp], [Xs(-1.2), yp]]);
-    const up = S([[-sw, yp - 5], [-sw * 0.5, yp - 9.5], [sw * 0.5, yp - 9.5], [sw, yp - 5], [sw * 0.5, yp - 0.6], [0, yp + 0.4], [-sw * 0.5, yp - 0.6]]);
-    s += ropa(c, [tacon], col, null, { sombra: false, rim: 0.1 });
+    // Zapato de salón visto en 3/4: punta afilada delante, empeine al aire y el talón con el tacón
+    // de aguja asomando por detrás hacia fuera (si no, de frente el tacón queda oculto tras el pie).
+    const talon = S([[sw * 0.82, yp - 16.5, 1], [sw * 1.1, yp - 15], [sw * 1.08, yp - 10.5, 1], [sw * 0.86, yp - 10]]);
+    const aguja = pol([[Xs(sw * 0.94), yp - 11], [Xs(sw * 1.12), yp - 11.5], [Xs(sw * 1.1), yp + 1.2], [Xs(sw * 1.03), yp + 1.2]]);
+    const tapa = pol([[Xs(sw * 1.01), yp - 0.2], [Xs(sw * 1.12), yp - 0.2], [Xs(sw * 1.12), yp + 1.4], [Xs(sw * 1.01), yp + 1.4]]);
+    // escote bajo (se ve el empeine) y punta afilada y alargada que baja por delante del suelo
+    const up = S([[-sw * 0.9, yp - 13.5, 1], [-sw * 0.35, yp - 7.5], [sw * 0.35, yp - 7.5], [sw * 0.9, yp - 13.5, 1], [sw * 0.96, yp - 5.5], [sw * 0.4, yp + 1.5], [0, yp + 5.5, 1], [-sw * 0.4, yp + 1.5], [-sw * 0.96, yp - 5.5]]);
+    s += `<ellipse cx="${cx}" cy="${yp + 4.5}" rx="${sw * 0.5}" ry="1.4" fill="rgba(40,10,30,.2)"/>` + `<ellipse cx="${Xs(sw * 1.07)}" cy="${yp + 1.5}" rx="2" ry="0.8" fill="rgba(40,10,30,.28)"/>`;
+    s += ropa(c, [talon, aguja], col, null, { sombra: false, rim: 0.1 }) + fl(talon, 'rgba(0,0,0,.22)') + fl(aguja, 'rgba(0,0,0,.14)') + fl(tapa, 'rgba(0,0,0,.75)');
     s += ropa(c, [up], col, 'cuero', { sombra: false });
-    s += ln(`M${Xs(-tb - 2)} ${yA + 3} Q${cx} ${yA + 6.5} ${Xs(tb + 2)} ${yA + 3}`, 'rgba(54,22,44,.5)', 3.6) + ln(`M${Xs(-tb - 2)} ${yA + 3} Q${cx} ${yA + 6.5} ${Xs(tb + 2)} ${yA + 3}`, col, 2.2) + `<ellipse cx="${cx}" cy="${yp - 7.5}" rx="${sw * 0.45}" ry="1.8" fill="rgba(0,0,0,.3)"/>` + ln(`M${Xs(-sw * 0.4)} ${yp - 5} Q${cx} ${yp - 2.4} ${Xs(sw * 0.4)} ${yp - 5}`, 'rgba(255,255,255,.35)', 1.4);
+    // forro interior visible en el escote y brillo de charol en la punta
+    s += fl(`M${Xs(-sw * 0.62)} ${yp - 10.8} Q${cx} ${yp - 5.4} ${Xs(sw * 0.62)} ${yp - 10.8} Q${cx} ${yp - 7.8} ${Xs(-sw * 0.62)} ${yp - 10.8} Z`, 'rgba(0,0,0,.32)');
+    s += ln(`M${Xs(-sw * 0.5)} ${yp - 5} Q${Xs(-sw * 0.2)} ${yp - 1} ${Xs(sw * 0.02)} ${yp + 0.6}`, 'rgba(255,255,255,.6)', 1.5) + ln(`M${Xs(sw * 1.06)} ${yp - 12} L${Xs(sw * 1.08)} ${yp - 1}`, 'rgba(255,255,255,.28)', 0.8);
     return s;
   }
   if (estilo === 'sandalias') {
@@ -106,7 +114,7 @@ export function zapatoPerfil(c, estilo, col) {
   }
   if (estilo === 'tacones') {
     const U = 'M8 14 Q6 26 9 37 Q34 47 62 53 Q88 56 97 56 Q99 50 90 46 Q72 38 60 34 Q48 29 38 24 Q26 18 20 15 Q12 12 8 14 Z';
-    return rel('M6 34 L16 36 L11 58 L7.5 58 Z', col) + fl('M6 34 L16 36 L11 58 L7.5 58 Z', 'rgba(0,0,0,.3)') + rel(U, col) + v(U) + fl('M8 14 Q20 15 38 24 Q26 28 12 24 Z', 'rgba(0,0,0,.45)') + ln('M26 38 Q50 48 88 52', 'rgba(255,255,255,.35)', 1.6) + ln('M12 18 Q10 28 12 34', 'rgba(255,255,255,.25)', 2);
+    return rel('M7 33 L16 35 L10.6 58 L8.6 58 Z', col) + fl('M7 33 L16 35 L10.6 58 L8.6 58 Z', 'rgba(0,0,0,.3)') + fl('M8.2 56 L11 56 L10.6 59 L8.4 59 Z', 'rgba(0,0,0,.75)') + rel(U, col) + v(U) + fl('M8 14 Q20 15 38 24 Q26 28 12 24 Z', 'rgba(0,0,0,.45)') + ln('M26 38 Q50 48 88 52', 'rgba(255,255,255,.35)', 1.6) + ln('M12 18 Q10 28 12 34', 'rgba(255,255,255,.25)', 2);
   }
   if (estilo === 'sandalias') {
     const S = 'M3 50 L97 50 Q101 50 100 55 L5 56 Q2 56 3 50 Z';
