@@ -11,7 +11,7 @@ Punto de entrada. Aquí ves qué hay, para qué sirve cada carpeta y en qué est
 | [[diario-contrastado]] | Periódico web imparcial: noticias contrastadas entre ~20 medios, se actualiza solo | `proyectos/periodico/` y GitHub Pages |
 | [[proyecto-dq]] | Juego de Don Quijote con sprites pixel art | `Desktop/Proyectos Isma/proyecto-dq-juego/` |
 | [[app-estudio-flashcards]] | App de estudio: apuntes por asignatura, flashcards con IA y plan hasta el examen | Aún sin código (fase de requisitos) |
-| [[juego-moda-compras]] | Juego de vestir a una muñeca con ropa real de tiendas (Zara, H&M, Mango…) que sirve de planificador de compras | Repositorio propio en GitHub (por enlazar) |
+| [[juego-moda-compras]] | Juego de vestir a una muñeca con ropa real de tiendas (Zara, H&M, Mango…) que sirve de planificador de compras | Repositorio github.com/ismaelconejo2004-wq/Adicta-a-las-compras (aún sin código) |
 
 ## 💡 Ideas (todavía sin proyecto)
 - [[rpg-quijote]] → convertir el juego del Quijote en un RPG (ligada a [[proyecto-dq]])

@@ -23,6 +23,9 @@ prioridad: media
 | 2026-12-02 | La idea pasa a proyecto, con repositorio propio en GitHub | Decisión de Ismael |
 | 2026-12-02 | La ropa del juego será ropa real de tiendas (Bershka, Pull&Bear, H&M, Zara, Uniqlo, Mango…) | Que sirva también para planificar compras |
 | 2026-12-02 | Juego original del mismo género que "Adicta a las compras", no una copia (personajes, dibujos y nombre propios) | Evitar problemas de derechos |
+| 2026-12-02 | Repositorio: github.com/ismaelconejo2004-wq/Adicta-a-las-compras | Creado por Ismael |
+| 2026-12-02 | La ropa se ve **dibujada** sobre la muñeca (mismo tipo y color que la prenda real) y la foto real, el precio y el enlace salen al lado | Se ve uniforme y bonito; recortar fotos reales queda mal encajado |
+| 2026-12-02 | La ropa entra de **dos formas**: catálogo preparado con prendas reales en cada tienda + pegar el enlace de una prenda | Se puede jugar desde el primer minuto y cada uno añade lo que le gusta |
 
 ## ⚠️ A tener en cuenta (ropa real)
 - **Las tiendas no ofrecen sus catálogos para otras apps.** Leer sus webs de forma automática va contra sus condiciones y suelen bloquearlo. Lo más viable: **pegar el enlace de una prenda** y que el juego saque nombre, precio y foto; o un catálogo pequeño que se rellena a mano/semiautomático.
@@ -31,10 +34,12 @@ prioridad: media
 - **Ponerle la foto a la muñeca no es directo:** las fotos de tienda salen con modelo o sobre fondo. Opciones: recortar la prenda automáticamente o dibujar una versión "muñeca" de la prenda (mismo tipo y color) y enseñar la foto real al lado.
 
 ## ✅ Próximos pasos
-- [ ] Enlace del repositorio nuevo de GitHub
-- [ ] Decidir cómo se ve la ropa sobre la muñeca (recorte de la foto real o dibujo con la foto al lado)
-- [ ] Decidir cómo entra la ropa al juego (pegando enlaces, catálogo preparado o ambos)
-- [ ] Proponer pantallas de la primera versión
+- [x] Enlace del repositorio nuevo de GitHub (2026-12-02)
+- [x] Decidir cómo se ve la ropa sobre la muñeca → dibujada, con la foto real al lado (2026-12-02)
+- [x] Decidir cómo entra la ropa al juego → catálogo preparado + pegar enlaces (2026-12-02)
+- [ ] Elegir el nombre que se ve dentro del juego (el repositorio puede seguir llamándose igual)
+- [x] Proponer pantallas de la primera versión (2026-12-02): https://claude.ai/artifact/TjXNJ7zPM9gb71ke8bjcdL — calle de tiendas, probador, añadir prenda con enlace, armario y lista de la compra
+- [ ] Ismael revisa las pantallas y dice qué cambiar
 - [ ] Construir la primera versión y publicarla en su web
 
 ## 🔗 Relacionado
