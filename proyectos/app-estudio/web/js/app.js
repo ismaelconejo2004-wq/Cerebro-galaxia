@@ -18,6 +18,7 @@ var ICO = {
   correo: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
   tutor: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/>',
   papelera: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  sintaxis: '<path d="M3 4h18M7 4v7M17 4v7M7 11h10M12 11v6M8 20h8"/>',
   wifi: '<path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01"/>'
 };
 function ico(n, tam) {
@@ -395,6 +396,50 @@ var Vistas = {
     return html + "</div>";
   },
 
+  // ---------- Analizador sintáctico
+  sintaxis: function (id) {
+    var s = E(), x = tmp.sx || {}, guardado = id ? s.sintaxis.find(function (a) { return a.id === id; }) : null;
+    var html = '<div class="pantalla">' + cabecera(t("sx.titulo"), guardado ? "#/sintaxis" : null);
+    if (!guardado) {
+      html += '<p class="suave sin-margen">' + t("sx.intro") + "</p>";
+      if (!IA.activa()) html += '<div class="aviso"><span>' + t("sx.sin_ia") + '</span><a class="btn peq sec" href="#/ajustes">' + t("nav.ajustes") + "</a></div>";
+      html += '<label class="campo"><span>' + t("sx.oracion") + '</span><textarea id="sx-oracion" class="area" rows="3" placeholder="' + t("sx.ejemplo") + '">' + esc(x.oracion || "") + "</textarea></label>" +
+        '<button class="btn" data-a="sx-analizar"' + (x.cargando ? " disabled" : "") + ">" + (x.cargando ? t("sx.analizando") : t("sx.analizar")) + "</button>";
+      if (x.error) html += '<div class="aviso error"><span>' + esc(x.error) + "</span></div>";
+      if (x.cargando) html += '<p class="nota">' + t("sx.espera") + "</p>";
+      if (s.sintaxis.length) {
+        html += '<section class="seccion"><h2 class="sub">' + t("sx.anteriores") + '</h2><div class="lista">' + s.sintaxis.slice(0, 30).map(function (a) {
+          return '<a class="item sx-hist" href="#/sintaxis/' + a.id + '"><span class="crece">' + esc(a.oracion) + '</span><span class="tenue">' + esc(fechaCorta(a.fecha)) + "</span></a>";
+        }).join("") + "</div></section>";
+      }
+      return html + "</div>";
+    }
+    var r = guardado.r;
+    html += '<h2 class="grande sx-frase">' + esc(guardado.oracion) + "</h2>" +
+      '<div class="fila"><span class="pildora">' + esc(r.tipo) + "</span></div>" +
+      (r.eob ? '<p class="sin-margen"><span class="fuerte">EOB:</span> ' + esc(r.eob) + "</p>" : "") +
+      '<div class="caja sx-lienzo">' + Sintaxis.dibujar(r) + "</div>" +
+      '<p class="nota">' + t("sx.toca") + "</p>" +
+      '<div class="aviso info"><span>' + esc(r.resumen) + "</span></div>";
+    html += '<section class="seccion"><h2 class="sub">' + t("sx.paso") + '</h2><div class="pila">' + Sintaxis.explicaciones(r).map(function (n) {
+      return '<div class="caja pila-peq sx-exp' + (tmp.sxVer === n.id ? " on" : "") + '" id="sx-' + esc(n.id) + '" style="margin-left:' + Math.min(n.nivel, 4) * 10 + 'px">' +
+        '<div class="fila"><span class="sx-eti">' + esc(n.d.cat) + (n.d.fun ? " (" + esc(n.d.fun) + ")" : "") + '</span><span class="tenue">' + esc(n.trozo) + "</span></div>" +
+        (n.d.nombre ? '<div class="fuerte">' + esc(n.d.nombre) + "</div>" : "") +
+        '<p class="sin-margen">' + esc(n.d.explicacion) + "</p>" +
+        (n.d.truco ? '<p class="nota sx-truco"><span><span class="fuerte">' + t("sx.truco") + "</span> " + esc(n.d.truco) + "</span></p>" : "") + "</div>";
+    }).join("") + "</div></section>";
+    html += '<details class="caja"><summary class="fuerte">' + t("sx.palabras") + '</summary><div class="lista sx-palabras">' + r.palabras.map(function (p, i) {
+      return '<div class="item" id="sx-p' + i + '"><span class="sx-eti">' + esc(p.cat) + '</span><span class="fuerte">' + esc(p.texto) + '</span><span class="tenue crece">' + esc(p.explicacion) + "</span></div>";
+    }).join("") + "</div></details>";
+    html += '<section class="seccion"><h2 class="sub">' + t("sx.no_cuadra") + '</h2><p class="nota">' + t("sx.no_cuadra_d") + "</p>" +
+      '<textarea id="sx-comentario" class="area" rows="3" placeholder="' + t("sx.comentario_ej") + '"></textarea>' +
+      '<button class="btn sec" data-a="sx-rehacer" data-id="' + guardado.id + '"' + (x.cargando ? " disabled" : "") + ">" + (x.cargando ? t("sx.analizando") : t("sx.rehacer")) + "</button>" +
+      (x.error ? '<div class="aviso error"><span>' + esc(x.error) + "</span></div>" : "") + "</section>";
+    html += '<p class="nota">' + t("sx.aviso_ia") + "</p>" +
+      '<div class="fila"><a class="btn sec peq" href="#/sintaxis">' + t("sx.otra") + '</a><button class="btn sec peq" data-a="sx-borrar" data-id="' + guardado.id + '">' + ico("papelera", 18) + " " + t("sx.borrar") + "</button></div>";
+    return html + "</div>";
+  },
+
   // ---------- Plan (exámenes y entregas)
   plan: function () {
     var html = '<div class="pantalla">' + cabecera(t("nav.plan"), null, '<a class="btn peq" href="#/examen">' + ico("mas", 18) + " " + t("plan.nuevo_corto") + "</a>");
@@ -592,6 +637,46 @@ var Foco = {
 function valor(id) { var el = document.getElementById(id); return el ? el.value.trim() : ""; }
 
 var Acciones = {
+  // Analizador sintáctico
+  "sx-analizar": function () {
+    var o = valor("sx-oracion").replace(/\s+/g, " ");
+    tmp.sx = { oracion: o };
+    if (!o) { App.mensaje(t("sx.vacia")); return; }
+    if (!IA.activa()) { tmp.sx.error = t("sx.sin_ia"); App.render(true); return; }
+    tmp.sx.cargando = true; App.render(true);
+    Sintaxis.analizar(o).then(function (r) {
+      var a = { id: uid(), oracion: o, fecha: hoyISO(), r: r };
+      E().sintaxis.unshift(a); E().sintaxis = E().sintaxis.slice(0, 60); Datos.guardar();
+      tmp.sx = null; tmp.sxVer = null;
+      App.ir("#/sintaxis/" + a.id);
+    }).catch(function (e) { tmp.sx = { oracion: o, error: e.message }; if (App.ruta()[0] === "sintaxis") App.render(true); });
+  },
+  "sx-rehacer": function (el) {
+    var a = E().sintaxis.find(function (x) { return x.id === el.dataset.id; }), c = valor("sx-comentario");
+    if (!a) return;
+    if (!c) { App.mensaje(t("sx.comentario_vacio")); return; }
+    tmp.sx = { cargando: true }; App.render(true);
+    Sintaxis.analizar(a.oracion, a.r, c).then(function (r) { a.r = r; Datos.guardar(); tmp.sx = null; App.render(); })
+      .catch(function (e) { tmp.sx = { error: e.message }; App.render(true); });
+  },
+  "sx-ver": function (el) {
+    tmp.sxVer = el.dataset.n;
+    document.querySelectorAll(".sx-exp.on").forEach(function (c) { c.classList.remove("on"); });
+    var c = document.getElementById("sx-" + el.dataset.n);
+    if (c) { c.classList.add("on"); c.scrollIntoView({ behavior: "smooth", block: "center" }); }
+  },
+  "sx-pal": function (el) {
+    var d = document.querySelector(".sx-palabras"), it = document.getElementById("sx-p" + el.dataset.i);
+    if (!d || !it) return;
+    d.parentElement.open = true;
+    document.querySelectorAll(".sx-palabras .on").forEach(function (c) { c.classList.remove("on"); });
+    it.classList.add("on"); it.scrollIntoView({ behavior: "smooth", block: "center" });
+  },
+  "sx-borrar": function (el) {
+    if (!confirm(t("sx.borrar_seguro"))) return;
+    E().sintaxis = E().sintaxis.filter(function (x) { return x.id !== el.dataset.id; });
+    Datos.guardar(); App.ir("#/sintaxis");
+  },
   // Primer minuto
   "ob-google": function () {
     Google.entrar().then(function () {
@@ -940,7 +1025,7 @@ var App = {
     var sinNav = nombre === "inicio" || nombre === "foco";
     document.body.classList.toggle("sin-nav", sinNav);
     document.body.classList.toggle("modo-foco", nombre === "foco");
-    var activa = { hoy: "hoy", asignaturas: "asignaturas", asig: "asignaturas", anadir: "asignaturas", material: "asignaturas", generar: "asignaturas", escribir: "asignaturas", test: "asignaturas", repasar: "repasar", plan: "plan", examen: "plan", ajustes: "ajustes" }[nombre];
+    var activa = { hoy: "hoy", asignaturas: "asignaturas", asig: "asignaturas", anadir: "asignaturas", material: "asignaturas", generar: "asignaturas", escribir: "asignaturas", test: "asignaturas", repasar: "repasar", plan: "plan", examen: "plan", sintaxis: "sintaxis", ajustes: "ajustes" }[nombre];
     document.querySelectorAll(".nav a").forEach(function (a) {
       var on = a.dataset.nav === activa;
       a.classList.toggle("on", on);
@@ -951,7 +1036,7 @@ var App = {
   },
 
   pintarNav: function () {
-    var items = [["hoy", "hoy"], ["asignaturas", "libro"], ["repasar", "tarjetas"], ["plan", "plan"], ["ajustes", "ajustes"]];
+    var items = [["hoy", "hoy"], ["asignaturas", "libro"], ["repasar", "tarjetas"], ["plan", "plan"], ["sintaxis", "sintaxis"], ["ajustes", "ajustes"]];
     document.getElementById("nav").innerHTML = items.map(function (i) {
       return '<a href="#/' + i[0] + '" data-nav="' + i[0] + '">' + ico(i[1], 24) + "<span>" + t("nav." + i[0]) + "</span></a>";
     }).join("");

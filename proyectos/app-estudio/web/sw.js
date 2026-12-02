@@ -3,7 +3,7 @@
 var CACHE = "estudio-__VERSION__";
 var V = "?v=__VERSION__";
 var APP = ["./", "index.html", "estilos.css" + V, "manifest.webmanifest", "iconos/icono.svg", "iconos/icono-192.png"]
-  .concat(["config", "i18n", "datos", "fsrs", "plan", "texto", "ia", "importar", "google", "app"].map(function (n) { return "js/" + n + ".js" + V; }));
+  .concat(["config", "i18n", "datos", "fsrs", "plan", "texto", "ia", "sintaxis", "importar", "google", "app"].map(function (n) { return "js/" + n + ".js" + V; }));
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(APP); }).then(function () { return self.skipWaiting(); }));

@@ -280,7 +280,7 @@ body.modo-foco { background: #121317; color: #FFFFFF; }
 /* ---------- Menú inferior / lateral ---------- */
 .nav {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
   background: var(--superficie); border-top: 1px solid var(--borde);
   padding: 6px 4px calc(8px + var(--abajo));
 }
@@ -313,3 +313,26 @@ body.modo-foco { background: #121317; color: #FFFFFF; }
    móvil no dice cuánto miden, se deja un hueco de 48 px abajo y 32 px arriba (lo detecta index.html). */
 :root { --abajo: env(safe-area-inset-bottom, 0px); --arriba: env(safe-area-inset-top, 0px); }
 html.android-tapado { --abajo: max(env(safe-area-inset-bottom, 0px), 48px); --arriba: max(env(safe-area-inset-top, 0px), 32px); }
+
+/* ---------- Analizador sintáctico ---------- */
+.sx-frase { font-family: Inter, sans-serif; font-size: 19px; line-height: 1.35; }
+.sx-lienzo { overflow-x: auto; padding: 10px 6px; -webkit-overflow-scrolling: touch; }
+.sx-svg { display: block; max-width: none; }
+.sx-svg line { stroke: var(--texto); stroke-width: 1.4; stroke-linecap: round; }
+.sx-svg line.sx-llave { stroke-width: 1.8; }
+.sx-svg .sx-punta { fill: var(--texto); }
+.sx-svg text { paint-order: stroke; stroke: var(--superficie); stroke-width: 4px; stroke-linejoin: round; }
+.sx-svg .sx-pal { font: 600 16px Inter, system-ui, sans-serif; fill: var(--texto); cursor: pointer; }
+.sx-svg .sx-vacio { fill: var(--suave); }
+.sx-svg .sx-cat { font: 500 11px Inter, system-ui, sans-serif; fill: var(--suave); }
+.sx-svg .sx-sint { font: 700 12px Inter, system-ui, sans-serif; fill: var(--texto); cursor: pointer; }
+.sx-svg .sx-fun { font: 600 11.5px Inter, system-ui, sans-serif; fill: var(--acento); cursor: pointer; }
+.sx-svg .sx-raiz { font: 700 14px Inter, system-ui, sans-serif; fill: var(--texto); }
+.sx-eti { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 8px; background: var(--acento-suave); color: var(--acento-fuerte); white-space: nowrap; }
+.sx-exp { border-left: 3px solid var(--borde); scroll-margin: 80px; transition: border-color .2s, background .2s; }
+.sx-exp.on { border-left-color: var(--acento); background: var(--acento-suave); }
+.sx-truco { color: var(--texto); }
+.sx-palabras { margin-top: 10px; }
+.sx-palabras .item.on { background: var(--acento-suave); }
+.sx-hist { text-decoration: none; color: var(--texto); }
+details > summary { cursor: pointer; }

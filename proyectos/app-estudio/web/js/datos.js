@@ -25,6 +25,7 @@ function nuevoEstado() {
     preguntas: [],   // { id, asigId, temaId, matId, enunciado, opciones, correcta, explicacion }
     examenes: [],    // { id, tipo: "examen" | "entrega", asigId, titulo, fecha, temaIds }
     bloques: [],     // { id, examenId, asigId, temaId, tipo, fecha, hecho }
+    sintaxis: [],    // análisis sintácticos guardados { id, oracion, fecha, r }
     iaUso: { mes: "", paginas: 0 },
     aviso: null      // mensaje de reajuste del plan para mostrar en "Hoy"
   };

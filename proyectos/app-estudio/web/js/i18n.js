@@ -4,6 +4,17 @@ var I18N = { idioma: "es" };
 I18N.es = {
   "app.nombre": "Brain",
   "nav.hoy": "Hoy", "nav.asignaturas": "Asignaturas", "nav.repasar": "Repasar", "nav.plan": "Plan", "nav.ajustes": "Ajustes",
+  "nav.sintaxis": "Sintaxis",
+  "sx.titulo": "Analizador sintáctico", "sx.intro": "Escribe una oración y te la analizo como en clase: categorías, sintagmas, funciones y el porqué de cada cosa.",
+  "sx.oracion": "Oración", "sx.ejemplo": "Ej.: Ayer guardé los guantes de lana marrones en el armario.",
+  "sx.analizar": "Analizar", "sx.analizando": "Analizando…", "sx.espera": "Puede tardar hasta un minuto: está pensando cada sintagma.",
+  "sx.vacia": "Escribe primero una oración.", "sx.sin_ia": "El analizador usa la IA. Conéctala en Ajustes → IA.",
+  "sx.anteriores": "Analizadas antes", "sx.toca": "Si no cabe, desliza el dibujo hacia los lados. Toca una etiqueta (SN, SP, (CD)…) para ver su explicación, o una palabra para ver su categoría.",
+  "sx.paso": "Explicación paso a paso", "sx.truco": "Cómo reconocerlo:", "sx.palabras": "Categoría de cada palabra",
+  "sx.no_cuadra": "¿Algo no cuadra con tu profesor?", "sx.no_cuadra_d": "Cuéntalo con tus palabras y lo rehago teniéndolo en cuenta.",
+  "sx.comentario_ej": "Ej.: el profesor dice que \"en el armario\" es CCL, no complemento regido.", "sx.comentario_vacio": "Escribe qué no cuadra.",
+  "sx.rehacer": "Rehacer el análisis", "sx.aviso_ia": "La IA puede equivocarse en las oraciones más difíciles: compáralo siempre con tus apuntes.",
+  "sx.otra": "Analizar otra", "sx.borrar": "Borrar", "sx.borrar_seguro": "¿Borrar este análisis?",
   "comun.anadir": "Añadir", "comun.cerrar": "Cerrar", "comun.empezar": "Empezar", "comun.guardado": "Guardado", "comun.guardar": "Guardar",
   "comun.pensando": "Pensando…", "comun.pronto": "Próximamente", "comun.siguiente": "Siguiente", "comun.volver": "Volver",
   "fecha.hoy": "hoy", "fecha.manana": "mañana", "fecha.en_dias": "en {n} días",
@@ -141,7 +152,7 @@ I18N.es = {
 
 I18N.ca = {
   "app.nombre": "Brain",
-  "nav.hoy": "Avui", "nav.asignaturas": "Assignatures", "nav.repasar": "Repassar", "nav.plan": "Pla", "nav.ajustes": "Ajustos",
+  "nav.hoy": "Avui", "nav.asignaturas": "Assignatures", "nav.repasar": "Repassar", "nav.plan": "Pla", "nav.ajustes": "Ajustos", "nav.sintaxis": "Sintaxi",
   "comun.anadir": "Afegir", "comun.cerrar": "Tancar", "comun.empezar": "Començar", "comun.guardado": "Desat", "comun.guardar": "Desar",
   "comun.pensando": "Pensant…", "comun.pronto": "Aviat", "comun.siguiente": "Següent", "comun.volver": "Tornar",
   "fecha.hoy": "avui", "fecha.manana": "demà", "fecha.en_dias": "d'aquí a {n} dies",
@@ -279,7 +290,7 @@ I18N.ca = {
 
 I18N.en = {
   "app.nombre": "Brain",
-  "nav.hoy": "Today", "nav.asignaturas": "Subjects", "nav.repasar": "Review", "nav.plan": "Plan", "nav.ajustes": "Settings",
+  "nav.hoy": "Today", "nav.asignaturas": "Subjects", "nav.repasar": "Review", "nav.plan": "Plan", "nav.ajustes": "Settings", "nav.sintaxis": "Syntax",
   "comun.anadir": "Add", "comun.cerrar": "Close", "comun.empezar": "Start", "comun.guardado": "Saved", "comun.guardar": "Save",
   "comun.pensando": "Thinking…", "comun.pronto": "Coming soon", "comun.siguiente": "Next", "comun.volver": "Back",
   "fecha.hoy": "today", "fecha.manana": "tomorrow", "fecha.en_dias": "in {n} days",
