@@ -48,7 +48,7 @@ button { cursor: pointer; }
 [hidden] { display: none !important; }
 
 .vista { max-width: 640px; margin: 0 auto; }
-.pantalla { display: flex; flex-direction: column; gap: 16px; padding: calc(28px + env(safe-area-inset-top)) 20px 24px; }
+.pantalla { display: flex; flex-direction: column; gap: 16px; padding: calc(36px + var(--arriba)) 20px 24px; }
 
 /* ---------- Texto ---------- */
 .titulo { margin: 0; font-size: 30px; font-weight: 700; flex: 1; min-width: 0; overflow-wrap: anywhere; }
@@ -308,8 +308,8 @@ body.modo-foco { background: #121317; color: #FFFFFF; }
   * { transition: none !important; animation-duration: 3s !important; }
 }
 
-/* ---------- Android: que los botones del teléfono no tapen el menú ---------- */
+/* ---------- Android: que los botones del teléfono y la barra de notificaciones no tapen la app ---------- */
 /* --abajo = hueco que dejan los botones del teléfono. Si la app llega hasta abajo del todo y el
-   móvil no dice cuánto miden, se deja un hueco de 48 px (lo detecta index.html). */
-:root { --abajo: env(safe-area-inset-bottom, 0px); }
-html.android-tapado { --abajo: max(env(safe-area-inset-bottom, 0px), 48px); }
+   móvil no dice cuánto miden, se deja un hueco de 48 px abajo y 32 px arriba (lo detecta index.html). */
+:root { --abajo: env(safe-area-inset-bottom, 0px); --arriba: env(safe-area-inset-top, 0px); }
+html.android-tapado { --abajo: max(env(safe-area-inset-bottom, 0px), 48px); --arriba: max(env(safe-area-inset-top, 0px), 32px); }
