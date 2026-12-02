@@ -2,15 +2,18 @@
 // A la derecha la muñeca grande se actualiza en vivo con el look que llevas puesto.
 import { dibujarMuneca } from '../muneca.js';
 import {
-  PIELES, OJOS_COLORES, OJOS_FORMAS, PELOS, PEINADOS, CONSTITUCIONES, ALTURAS, LABIOS, GAFAS
+  PIELES, OJOS_COLORES, OJOS_FORMAS, PELOS, PEINADOS, CONSTITUCIONES, ALTURAS, LABIOS, GAFAS, MECHAS, SOMBRAS, CEJAS
 } from '../personaje.js';
 import { estado, opcionesLook, guardarPersonaje, marcarPersonajeVisto } from '../estado.js';
 import { esc, ICONO_ATRAS } from '../ui.js';
 
 const PESTANAS = [
   ['nombre', 'Nombre'], ['piel', 'Piel'], ['ojos', 'Ojos'], ['pelo', 'Pelo'], ['peinado', 'Peinado'],
-  ['constitucion', 'Constitución'], ['altura', 'Altura'], ['detalles', 'Detalles']
+  ['constitucion', 'Cuerpo'], ['maquillaje', 'Maquillaje'], ['detalles', 'Detalles']
 ];
+// muestra de "ninguno" (sin mechas, sin sombra): blanca con una raya diagonal
+const SIN = 'linear-gradient(135deg, #fff 45%, #C2185B 45%, #C2185B 55%, #fff 55%)';
+const nombreDe = (lista, i) => esc(lista[i] ? lista[i].n : '');
 let pestana = 'nombre';
 
 const muestra = (campo, i, nombre, color, activo) =>
@@ -34,22 +37,28 @@ function contenido(p) {
         <div class="et-opcion">Forma de los ojos</div>
         <div class="opciones">${OJOS_FORMAS.map(([v, n]) => opcion('forma', v, n, p.forma === v)).join('')}</div>`;
     case 'pelo':
-      return `<div class="et-opcion">Color de pelo: <strong>${esc(PELOS[p.pelo] ? PELOS[p.pelo].n : '')}</strong></div>
-        <div class="muestras-pers">${PELOS.map((x, i) => muestra('pelo', i, x.n, x.c, p.pelo === i)).join('')}</div>`;
+      return `<div class="et-opcion">Color de pelo: <strong>${nombreDe(PELOS, p.pelo)}</strong></div>
+        <div class="muestras-pers">${PELOS.map((x, i) => muestra('pelo', i, x.n, x.c, p.pelo === i)).join('')}</div>
+        <div class="et-opcion">Mechas: <strong>${nombreDe(MECHAS, p.mechas || 0)}</strong></div>
+        <div class="muestras-pers">${MECHAS.map((x, i) => muestra('mechas', i, x.n, x.c || SIN, (p.mechas || 0) === i)).join('')}</div>`;
     case 'peinado':
       return `<div class="et-opcion">Peinado</div>
-        <div class="opciones opciones-4">${PEINADOS.map(([v, n]) => opcion('peinado', v, n, p.peinado === v)).join('')}</div>
-        <div class="opciones">${alterna('flequillo', 'Flequillo', !!p.flequillo)}</div>`;
+        <div class="opciones opciones-4">${PEINADOS.map(([v, n]) => opcion('peinado', v, n, p.peinado === v)).join('')}${alterna('flequillo', 'Flequillo', !!p.flequillo)}</div>`;
     case 'constitucion':
-      return `<div class="et-opcion">Tu constitución cambia hombros, pecho, cintura, cadera y piernas.</div>
-        <div class="opciones opciones-4">${CONSTITUCIONES.map(([v, n]) => opcion('constitucion', v, n, p.constitucion === v)).join('')}</div>`;
-    case 'altura':
-      return `<div class="et-opcion">Altura</div>
+      return `<div class="et-opcion">Constitución (cambia hombros, pecho, cintura, cadera y piernas)</div>
+        <div class="opciones opciones-4">${CONSTITUCIONES.map(([v, n]) => opcion('constitucion', v, n, p.constitucion === v)).join('')}</div>
+        <div class="et-opcion">Altura</div>
         <div class="opciones opciones-3">${ALTURAS.map(([v, n]) => opcion('altura', v, n, p.altura === v)).join('')}</div>`;
+    case 'maquillaje':
+      return `<div class="et-opcion">Sombra de ojos: <strong>${nombreDe(SOMBRAS, p.sombra || 0)}</strong></div>
+        <div class="muestras-pers">${SOMBRAS.map((x, i) => muestra('sombra', i, x.n, x.c || SIN, (p.sombra || 0) === i)).join('')}</div>
+        <div class="et-opcion">Labios: <strong>${nombreDe(LABIOS, p.labios)}</strong></div>
+        <div class="muestras-pers">${LABIOS.map((x, i) => muestra('labios', i, x.n, x.c, p.labios === i)).join('')}</div>
+        <div class="opciones">${alterna('colorete', 'Colorete', !!p.colorete)}</div>`;
     default:
       return `<div class="detalles">
-        <div class="opciones">${alterna('pecas', 'Pecas', !!p.pecas)}${alterna('lunar', 'Lunar', !!p.lunar)}${alterna('colorete', 'Colorete', !!p.colorete)}</div>
-        <div class="fila-opcion"><span class="et-opcion">Labios</span><span class="muestras-pers muestras-peq">${LABIOS.map((x, i) => muestra('labios', i, x.n, x.c, p.labios === i)).join('')}</span></div>
+        <div class="opciones">${alterna('pecas', 'Pecas', !!p.pecas)}${alterna('lunar', 'Lunar', !!p.lunar)}</div>
+        <div class="fila-opcion"><span class="et-opcion">Cejas</span>${CEJAS.map(([v, n]) => opcion('cejas', v, n, (p.cejas || 'normales') === v)).join('')}</div>
         <div class="fila-opcion"><span class="et-opcion">Gafas</span>${GAFAS.map(([v, n]) => opcion('gafas', v, n, p.gafas === v)).join('')}</div>
       </div>`;
   }
@@ -92,7 +101,7 @@ export function personaje(raiz, tab) {
     const b = e.target.closest('[data-campo]');
     if (!b) return;
     const campo = b.dataset.campo, v = b.dataset.valor;
-    const num = ['piel', 'ojos', 'pelo', 'labios'].includes(campo);
+    const num = ['piel', 'ojos', 'pelo', 'labios', 'mechas', 'sombra'].includes(campo);
     const bool = ['flequillo', 'pecas', 'lunar', 'colorete'].includes(campo);
     guardarPersonaje({ [campo]: num ? Number(v) : bool ? v === 'true' : v });
     pintarMuneca();

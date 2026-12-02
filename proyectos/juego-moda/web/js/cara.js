@@ -88,11 +88,38 @@ function peinado(id, P) {
       delante = trenza(68) + trenza(152) + masa(gorroLiso) + ln('M110 24 L110 48', 'rgba(0,0,0,.25)', 2) + reflejos;
       break;
     }
+    case 'dos-coletas': {
+      // dos coletas altas a los lados, con goma; caen en mechón ondulado
+      const col = 'M64 52 Q36 46 30 78 Q24 116 40 150 Q46 166 56 172 Q46 140 50 112 Q54 84 70 66 Z';
+      atras = masa(col) + masa(espDe(col)) + sombra('M44 86 Q36 116 46 150') + sombra('M176 86 Q184 116 174 150');
+      const goma = (x) => `<ellipse cx="${x}" cy="56" rx="6.5" ry="5" fill="${mezcla(h, '#000000', 0.45)}" stroke="${CONT}" stroke-width="1"/>`;
+      delante = masa(gorroLiso) + goma(66) + goma(154) + ln('M110 22 L110 46', 'rgba(0,0,0,.22)', 2) + reflejos;
+      break;
+    }
+    case 'semirrecogido': {
+      // melena larga suelta con la parte de arriba recogida en un moñito
+      atras = masa('M52 78 Q46 20 110 16 Q174 20 168 78 L176 228 Q150 244 120 236 L100 236 Q70 244 44 228 Z') +
+        pieza(id, 'M110 6 a12 10 0 1 1 -0.1 0 Z', h) + ln('M100 12 Q110 6 120 12', 'rgba(0,0,0,.2)', 2);
+      const loc = 'M58 70 Q48 146 60 218 Q72 198 72 146 Q72 104 70 80 Z';
+      delante = masa(gorroLiso) + masa(loc) + masa(espDe(loc)) + `<path d="M98 24 Q110 30 122 24" fill="none" stroke="${mezcla(h, '#000000', 0.4)}" stroke-width="3.5" stroke-linecap="round"/>` +
+        reflejos + ln('M68 96 Q60 150 64 204 M152 96 Q160 150 156 204', 'rgba(255,255,255,.2)', 3.5);
+      break;
+    }
     default: { // largo-liso
       atras = masa('M52 78 Q46 20 110 16 Q174 20 168 78 L178 236 Q150 252 120 244 L100 244 Q70 252 42 236 Z');
       const loc = 'M58 70 Q48 150 60 226 Q72 204 72 150 Q72 104 70 80 Z';
       delante = masa(gorro) + masa(loc) + masa(espDe(loc)) + reflejos +
         ln('M68 96 Q60 150 64 208 M152 96 Q160 150 156 208', 'rgba(255,255,255,.2)', 3.5) + ln('M66 100 Q56 150 60 214 M154 100 Q164 150 160 214', 'rgba(0,0,0,.16)', 2.5);
+    }
+  }
+  // mechas de color: mechones finos sobre la parte de arriba y, en melenas largas, a los lados
+  if (P.mechas) {
+    const m = (d) => ln(d, P.mechas, 3.2).replace('/>', ' opacity=".85"/>');
+    delante += m('M80 42 Q94 30 110 28') + m('M118 28 Q136 30 146 44') + m('M96 36 Q104 30 112 30');
+    const largos = { 'largo-liso': 200, 'largo-ondulado': 196, semirrecogido: 196, bob: 138 };
+    if (largos[P.peinado]) {
+      const y2 = largos[P.peinado];
+      delante += m(`M64 100 Q58 ${(100 + y2) / 2} 63 ${y2}`) + m(`M156 100 Q162 ${(100 + y2) / 2} 157 ${y2}`);
     }
   }
   return { atras, delante };
@@ -146,7 +173,14 @@ export function cabeza(id, P) {
   let cara = orejas + pieza(id, cab, piel.b);
   cara += `<clipPath id="${id}hd"><path d="${cab}"/></clipPath><g clip-path="url(#${id}hd)">${fl('M60 108 Q110 140 160 108 L160 140 L60 140 Z', piel.s, ' opacity=".22"')}</g>`; // sombra bajo la mejilla
   cara += `<path d="M66 56 Q64 80 70 100" stroke="${piel.l}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".5"/>`; // luz de la izquierda
-  cara += `<path d="M80 66 Q92 59 104 64" stroke="${P.ceja}" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M116 64 Q128 59 140 66" stroke="${P.ceja}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+  const cw = P.cejaW || 3.2;
+  cara += `<path d="M80 66 Q92 59 104 64" stroke="${P.ceja}" stroke-width="${cw}" fill="none" stroke-linecap="round"/><path d="M116 64 Q128 59 140 66" stroke="${P.ceja}" stroke-width="${cw}" fill="none" stroke-linecap="round"/>`;
+  if (P.sombra) { // sombra de ojos en el párpado, difuminada hacia la ceja
+    const par = 'M72 88 Q86 54 112 84 Q92 68 72 88 Z';
+    const luzP = 'M82 74 Q92 64 102 72 Q92 69 82 74 Z';
+    cara += fl(par, P.sombra, ' opacity=".8"') + fl(espDe(par), P.sombra, ' opacity=".8"') +
+      fl(luzP, '#FFFFFF', ' opacity=".25"') + fl(espDe(luzP), '#FFFFFF', ' opacity=".25"');
+  }
   cara += ojos(id, P);
   cara += `<path d="M110 96 Q114 104 108 107" stroke="${piel.s}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
   if (P.colorete) cara += `<ellipse cx="84" cy="104" rx="8" ry="4.5" fill="${piel.ro}" opacity=".55"/><ellipse cx="136" cy="104" rx="8" ry="4.5" fill="${piel.ro}" opacity=".55"/>`;
