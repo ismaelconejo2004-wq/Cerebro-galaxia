@@ -41,8 +41,16 @@ prioridad: media
 - [x] Decidir cómo entra la ropa al juego → catálogo preparado + pegar enlaces (2026-12-02)
 - [ ] Elegir el nombre que se ve dentro del juego (el repositorio puede seguir llamándose igual)
 - [x] Proponer pantallas de la primera versión (2026-12-02): https://claude.ai/artifact/TjXNJ7zPM9gb71ke8bjcdL — calle de tiendas, probador, añadir prenda con enlace, armario y lista de la compra
-- [ ] Ismael revisa las pantallas y dice qué cambiar
-- [ ] Construir la primera versión y publicarla en su web
+- [x] Ismael revisa las pantallas y dice qué cambiar (2026-12-02: más realismo en las prendas)
+- [x] Construir la primera versión (2026-12-02): calle de 6 tiendas, probador, añadir prenda por enlace, armario con lista de la compra, ficha de prenda; 18 tipos de prenda con volumen, tejidos y costuras
+- [ ] Activar la web en GitHub (Settings → Pages → Source: GitHub Actions) y comprobar que se abre en el móvil
+- [ ] Rellenar el catálogo con prendas reales de cada tienda (nombre, enlace, precio actual)
+
+## 📂 Dónde está
+- Código: `proyectos/juego-moda/web/` (catálogo en `js/catalogo.js`, muñeca y prendas en `js/muneca.js`)
+- Repositorio del juego: github.com/ismaelconejo2004-wq/Adicta-a-las-compras (se sube con `git subtree split --prefix proyectos/juego-moda`)
+- Web (cuando se active): https://ismaelconejo2004-wq.github.io/Adicta-a-las-compras/
+- Nombre provisional dentro del juego: "Calle de la Moda"
 
 ## 🔗 Relacionado
 - Notas: [[juego-moda-munecas]] (idea original) · [[inicio]]
