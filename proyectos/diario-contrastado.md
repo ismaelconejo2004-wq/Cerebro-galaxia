@@ -33,9 +33,10 @@ prioridad: media
 | 2026-12-01 | Titular tomado de agencia o medio público si existe | Suelen ser los titulares más neutros |
 | 2026-12-01 | Noticias locales ("Mi zona") desde prensa local vía Google News y salas de prensa de ayuntamientos, no desde X/Instagram | X e Instagram no permiten leer publicaciones gratis; se enlazan sus perfiles y búsquedas |
 | 2026-12-01 | Localidades destacadas: El Prat de Llobregat, Barcelona, Mataró (+ capitales de provincia) | Las que sigue Ismael; se añaden en localidades.json |
+| 2026-12-02 | El periódico se publica en su propia web, **DailyNews**, separada de la app de estudio [[app-estudio-flashcards]] | Decisión de Ismael: cada proyecto con su web y su enlace; el archivo de 30 días se trasladó sin perder días |
 
 ## ✅ Próximos pasos
-- [x] Publicar la app (2026-12-01): https://ismaelconejo2004-wq.github.io/Cerebro-galaxia/
+- [x] Publicar la app (2026-12-01) — desde 2026-12-02 en: https://ismaelconejo2004-wq.github.io/DailyNews/
 - [x] Revisar con noticias reales que la agrupación acierta y ajustarla
 - [ ] Instalar la app en el móvil
 - [ ] Añadir más medios de izquierda/centro-izquierda para equilibrar (Público, El Periódico y CNN no dejan leer su RSS)
@@ -50,7 +51,8 @@ prioridad: media
 
 ## 📂 Dónde está
 - Código: `proyectos/periodico/` (lista de medios en `fuentes.json`)
-- Actualización automática: `.github/workflows/periodico.yml`
+- Web: https://ismaelconejo2004-wq.github.io/DailyNews/ (repositorio github.com/ismaelconejo2004-wq/DailyNews)
+- Actualización automática: `proyectos/periodico/.github/workflows/periodico.yml`, que funciona en el repositorio DailyNews (allí va la clave de X, si se usa)
 
 ## 🔗 Relacionado
 - Idea original: [[periodico-virtual-imparcial]] (en ideas/)

@@ -4,7 +4,7 @@ fecha-inicio: 2026-12-02
 fecha-objetivo: 
 prioridad: media
 ---
-# App de estudio: de los apuntes al examen
+# Brain — app de estudio: de los apuntes al examen
 
 ## 📝 Descripción
 **Qué es:** Una app (web instalable en móvil, tablet y portátil) para estudiantes de 2.º de Bachillerato y primeros años de universidad. Junta en un sitio por asignatura los apuntes, los archivos del profesor (Google Drive, correo, fotos, WhatsApp) y las fechas de examen; la IA pasa los apuntes a limpio y los convierte en flashcards y tests; y un plan de estudio reparte el temario hasta el examen y se reajusta si un día no se cumple.
@@ -35,12 +35,13 @@ prioridad: media
 | 2026-12-02 | Clave de IA en un servidor intermedio gratuito (Cloudflare Worker), nunca en el móvil | Seguridad: la clave no se puede robar desde la app |
 | 2026-12-02 | Repetición espaciada con el algoritmo FSRS (el de Anki) | Es el estándar actual y es abierto |
 | 2026-12-02 | Nombre provisional "Estudio" | Hasta que Ismael elija nombre |
+| 2026-12-02 | La app se llama **Brain** y se publica en su propia web (repositorio Brain), separada del periódico | Decisión de Ismael: cada proyecto con su web y su enlace |
 
 ## ✅ Próximos pasos
 - [x] Identificar requisitos a partir del perfil de usuario → [[requisitos-app-estudio]] (2026-12-02)
 - [x] Revisar la lista de requisitos y marcar si cambia alguna prioridad (2026-12-02)
 - [x] Proponer las pantallas de la primera versión (2026-12-02): https://claude.ai/artifact/119TXwmCVyakEx2hEQTmRR
-- [x] Construir la primera versión con pestaña de Ajustes (2026-12-02): https://ismaelconejo2004-wq.github.io/Cerebro-galaxia/estudio/
+- [x] Construir la primera versión con pestaña de Ajustes (2026-12-02): https://ismaelconejo2004-wq.github.io/Brain/
 - [ ] Probarla en el móvil e instalarla en la pantalla de inicio
 - [ ] Conectar Google: crear proyecto en Google Cloud y rellenar `web/js/config.js` (te guía Claude)
 - [ ] Conectar la IA: cuenta en Anthropic + Cloudflare Worker (`servidor/ia-worker.js`) y rellenar `IA_SERVIDOR`
@@ -48,12 +49,14 @@ prioridad: media
 - [ ] Pagos del plan Estudiante y del Pase de exámenes
 - [ ] Hablar con 5-10 estudiantes (amigos, hermanos, compañeros) y validar los 3 dolores principales
 - [ ] Probar NotebookLM y Quizlet una tarde para ver qué hacen bien y qué falta
-- [ ] Ponerle nombre definitivo a la app (provisional: "Estudio")
+- [x] Ponerle nombre definitivo a la app: **Brain** (2026-12-02)
+- [x] Separarla del periódico en su propia web (2026-12-02)
 
 ## 📂 Dónde está
 - Código: `proyectos/app-estudio/web/` (textos en los 3 idiomas en `js/i18n.js`, ajustes de Google e IA en `js/config.js`)
 - Servidor de IA (por instalar): `proyectos/app-estudio/servidor/ia-worker.js`
-- Publicación: la misma automatización del periódico (`.github/workflows/periodico.yml`) la sube a `/estudio/`
+- Web: https://ismaelconejo2004-wq.github.io/Brain/ (repositorio github.com/ismaelconejo2004-wq/Brain)
+- Publicación: la carpeta `proyectos/app-estudio/` se sube al repositorio Brain, que la publica solo (`.github/workflows/publicar.yml`)
 
 ## 🔗 Relacionado
 - Notas: [[conversor-apuntes-flashcards]] (idea original) · [[inicio]]
