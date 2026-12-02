@@ -770,7 +770,7 @@ def completar_imagenes(noticias, maximo=60):
 # vuelve a publicar. Si la descarga falla, la actualización se cancela (mejor 10 minutos sin
 # actualizar que perder el archivo).
 
-URL_PUBLICA = os.environ.get("PERIODICO_URL", "https://ismaelconejo2004-wq.github.io/Cerebro-galaxia/")
+URL_PUBLICA = os.environ.get("PERIODICO_URL", "https://ismaelconejo2004-wq.github.io/DailyNews/")
 ARCHIVO_DIAS = 30
 ARCHIVO_POR_DIA = 40
 
