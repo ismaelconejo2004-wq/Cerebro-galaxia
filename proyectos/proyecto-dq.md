@@ -43,7 +43,7 @@ Carpeta: `Proyectos/Proyecto DQ/`
 - **Código del juego:** `Desktop/Proyectos Isma/proyecto-dq-juego/` (fuera de la bóveda; abre `index.html`). Los sprites 1x se copiaron a su carpeta `assets/`; los originales de aquí no se han tocado.
 
 ## 🔗 Relacionado
-- Notas: [[rpg-quijote]] · [[rpg-narrativo-quijote]]
+- Notas: [[rpg-quijote]] · [[rpg-narrativo-quijote]] · [[novela-quijote]] (novela visual)
 - Personas: 
 - Research: 
 
