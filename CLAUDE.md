@@ -75,6 +75,8 @@ El código vive en la bóveda, pero cada web se publica desde su propio reposito
   `git push https://github.com/ismaelconejo2004-wq/Brain.git $(git subtree split --prefix proyectos/app-estudio):refs/heads/main`
 - **Calle de la Moda** (juego de moda, `proyectos/juego-moda/`) → https://ismaelconejo2004-wq.github.io/Adicta-a-las-compras/
   `git push https://github.com/ismaelconejo2004-wq/Adicta-a-las-compras.git $(git subtree split --prefix proyectos/juego-moda):refs/heads/main`
+- **Quijote · Línea 1605** (novela visual, `proyectos/novela-quijote/`) → https://ismaelconejo2004-wq.github.io/Novela-Visual-Quijote/
+  `git push https://github.com/ismaelconejo2004-wq/Novela-Visual-Quijote.git $(git subtree split --prefix proyectos/novela-quijote):refs/heads/main`
 
 ## Skills de la bóveda (.claude/skills/)
 vault-captura (apuntar rápido) · vault-diario (nota del día) · vault-inbox (procesar inbox/) · vault-nota (crear notas con plantilla) · vault-proyecto (proyectos) · vault-buscar (consultar) · vault-revision-semanal · vault-mantenimiento (auditoría).
